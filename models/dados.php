@@ -5,6 +5,8 @@ function lerFiltros($fonte)
     $tipo = isset($fonte['tipo']) && $fonte['tipo'] === 'venda' ? 'venda' : 'orcamento';
     return array(
         'tipo' => $tipo,
+        'empresa' => isset($fonte['empresa']) ? trim($fonte['empresa']) : '',
+        'classificacao' => isset($fonte['classificacao']) ? trim($fonte['classificacao']) : '',
         'operacao' => isset($fonte['operacao']) ? trim($fonte['operacao']) : '',
         'status' => isset($fonte['status']) ? trim($fonte['status']) : '',
         'cidade' => isset($fonte['cidade']) ? trim($fonte['cidade']) : '',
@@ -41,6 +43,18 @@ function carregarCidades($conn, $estado)
 function carregarFiltros($conn, $estado)
 {
     return array(
+        'empresas' => consultarLista(
+            $conn,
+            "SELECT TB01007_CODIGO Codigo, TB01007_NOME Nome FROM TB01007 ORDER BY TB01007_NOME",
+            array(),
+            'Consulta de empresas'
+        ),
+        'classificacoes' => consultarLista(
+            $conn,
+            "SELECT TB01068_CODIGO Codigo, TB01068_NOME Nome FROM TB01068 WHERE TB01068_SITUACAO = 'A' ORDER BY TB01068_NOME",
+            array(),
+            'Consulta de classificações de venda'
+        ),
         'operacoes' => consultarLista(
             $conn,
             "SELECT TB01022_CODIGO Codigo, TB01022_NOME Nome FROM TB01022 WHERE TB01022_SITUACAO = 'A' ORDER BY TB01022_NOME",
@@ -79,6 +93,14 @@ function consultarDocumentos($conn, $filtros)
     $condicoes = array();
     $parametros = array();
 
+    if ($filtros['empresa'] !== '') {
+        $condicoes[] = "H.{$p}_CODEMP = ?";
+        $parametros[] = $filtros['empresa'];
+    }
+    if ($filtros['classificacao'] !== '') {
+        $condicoes[] = "H.{$p}_CLATENDE = ?";
+        $parametros[] = $filtros['classificacao'];
+    }
     if ($filtros['operacao'] !== '') {
         $condicoes[] = "H.{$p}_TIPODESC = ?";
         $parametros[] = $filtros['operacao'];
@@ -118,6 +140,7 @@ function consultarDocumentos($conn, $filtros)
         COALESCE(H.{$p}_CONTTOTAL, 0) ContadorTotal,
         COALESCE(H.{$p}_CONTPB, 0) ContadorPB,
         COALESCE(H.{$p}_CONTCOLOR, 0) ContadorColor,
+        H.{$p}_CLATENDE ClassificacaoCodigo,
         CLI.TB01008_NOME ClienteNome,
         CLI.TB01008_FANTASIA ClienteFantasia,
         CLI.TB01008_CNPJ ClienteCnpj,
@@ -145,7 +168,8 @@ function consultarDocumentos($conn, $filtros)
         TEC.TB01024_NOME TecnicoNome,
         VEN.TB01006_NOME VendedorNome,
         OPE.TB01022_NOME OperacaoNome,
-        STA.TB01021_NOME StatusNome
+        STA.TB01021_NOME StatusNome,
+        CLA.TB01068_NOME ClassificacaoNome
     FROM {$tabela} H
     LEFT JOIN TB01008 CLI ON CLI.TB01008_CODIGO = H.{$p}_CODCLI
     LEFT JOIN TB00012 ENDCLI ON ENDCLI.TB00012_CODIGO = CLI.TB01008_CODIGO AND ENDCLI.TB00012_TABELA = 'TB01008' AND ENDCLI.TB00012_TIPO = '01'
@@ -155,6 +179,7 @@ function consultarDocumentos($conn, $filtros)
     LEFT JOIN TB01006 VEN ON VEN.TB01006_CODIGO = H.{$p}_VEND
     LEFT JOIN TB01022 OPE ON OPE.TB01022_CODIGO = H.{$p}_TIPODESC
     LEFT JOIN TB01021 STA ON STA.TB01021_CODIGO = H.{$p}_STATUS
+    LEFT JOIN TB01068 CLA ON CLA.TB01068_CODIGO = H.{$p}_CLATENDE
     {$where}
     ORDER BY H.{$p}_DATA DESC, H.{$p}_CODIGO DESC";
 

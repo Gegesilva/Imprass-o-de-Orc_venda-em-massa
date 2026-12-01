@@ -71,6 +71,32 @@
     });
   }
 
+  const documentChecks = Array.from(document.querySelectorAll('.document-check'));
+  const checkAllDocuments = document.getElementById('checkAllDocuments');
+  const printSelectedButton = document.getElementById('printSelectedButton');
+  const printSelectionCount = document.getElementById('printSelectionCount');
+
+  function updateDocumentSelection() {
+    const selected = documentChecks.filter(function (checkbox) { return checkbox.checked; }).length;
+    if (printSelectionCount) printSelectionCount.textContent = selected + ' selecionado(s)';
+    if (printSelectedButton) printSelectedButton.disabled = selected === 0;
+    if (checkAllDocuments) {
+      checkAllDocuments.checked = documentChecks.length > 0 && selected === documentChecks.length;
+      checkAllDocuments.indeterminate = selected > 0 && selected < documentChecks.length;
+    }
+  }
+
+  if (checkAllDocuments) {
+    checkAllDocuments.addEventListener('change', function () {
+      documentChecks.forEach(function (checkbox) { checkbox.checked = checkAllDocuments.checked; });
+      updateDocumentSelection();
+    });
+  }
+  documentChecks.forEach(function (checkbox) {
+    checkbox.addEventListener('change', updateDocumentSelection);
+  });
+  updateDocumentSelection();
+
   window.addEventListener('pageshow', hideLoading);
 }());
 

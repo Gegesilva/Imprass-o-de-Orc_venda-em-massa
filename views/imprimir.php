@@ -14,6 +14,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $filtros = lerFiltros($_POST);
 try {
   $documentos = consultarDocumentos($conn, $filtros);
+  $selecionados = isset($_POST['selecionados']) && is_array($_POST['selecionados']) ? $_POST['selecionados'] : array();
+  $chavesSelecionadas = array();
+  foreach ($selecionados as $token) {
+    $json = base64_decode((string) $token, true);
+    $identificacao = $json !== false ? json_decode($json, true) : null;
+    if (is_array($identificacao) && isset($identificacao['empresa'], $identificacao['codigo'])) {
+      $chavesSelecionadas[(string) $identificacao['empresa'] . '|' . (string) $identificacao['codigo']] = true;
+    }
+  }
+  $documentos = array_values(array_filter($documentos, function ($documento) use ($chavesSelecionadas) {
+    $chave = (string) $documento['EmpresaCodigo'] . '|' . (string) $documento['Codigo'];
+    return isset($chavesSelecionadas[$chave]);
+  }));
   foreach ($documentos as $indice => $documento) {
     $documentos[$indice]['Itens'] = consultarItensDocumento(
       $conn,
@@ -80,6 +93,8 @@ function quantidadeTotal($itens)
     <div class="toolbar-actions">
       <form action="index.php" method="post">
         <input type="hidden" name="tipo" value="<?= h($filtros['tipo']) ?>">
+        <input type="hidden" name="empresa" value="<?= h($filtros['empresa']) ?>">
+        <input type="hidden" name="classificacao" value="<?= h($filtros['classificacao']) ?>">
         <input type="hidden" name="operacao" value="<?= h($filtros['operacao']) ?>">
         <input type="hidden" name="status" value="<?= h($filtros['status']) ?>">
         <input type="hidden" name="estado" value="<?= h($filtros['estado']) ?>">
@@ -138,7 +153,7 @@ function quantidadeTotal($itens)
           <div><b>CLIENTE:</b> <span><?= h(valor($doc, 'ClienteCodigo')) ?> &nbsp;
               <?= h(valor($doc, 'ClienteNome')) ?></span></div>
           <div><b>FANTASIA:</b> <span><?= h(valor($doc, 'ClienteFantasia')) ?></span></div>
-          <div><b>CLASSIFICAÇÃO:</b> <span></span></div>
+          <div><b>CLASSIFICAÇÃO:</b> <span><?= h(trim(valor($doc, 'ClassificacaoCodigo') . ' ' . valor($doc, 'ClassificacaoNome'))) ?></span></div>
           <div class="wide"><b>ENDEREÇO:</b> <span><?= h(valor($doc, 'ClienteEndereco')) ?></span><b>Nº:</b>
             <span><?= h(valor($doc, 'ClienteNumero')) ?></span><b>COMPLEMENTO:</b>
             <span><?= h(valor($doc, 'ClienteComplemento')) ?></span></div>

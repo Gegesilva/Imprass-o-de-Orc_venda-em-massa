@@ -44,6 +44,7 @@ td { padding: 15px 16px; border-top: 1px solid #edf1f4; vertical-align: middle; 
 td small { display: block; margin-top: 3px; color: var(--muted); }
 tbody tr:hover { background: #f9fbfc; }
 .status-pill { display: inline-block; padding: 5px 9px; color: var(--primary-dark); background: #e6f0f8; border-radius: 20px; font-size: 11px; font-weight: 800; }
+.selection-count { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }.selection-column { width: 48px; text-align: center; }.document-check, #checkAllDocuments { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); cursor: pointer; }.btn-print:disabled { opacity: .5; cursor: not-allowed; }
 .empty-state { padding: 65px 20px; color: var(--muted); text-align: center; }
 .empty-state div { color: #aec0cf; font-size: 48px; }.empty-state h4 { margin: 10px 0 5px; color: var(--text); }.empty-state p { margin: 0; }
 .alert-error { padding: 15px 18px; color: #842029; background: #f8d7da; border: 1px solid #f5c2c7; border-radius: 10px; }

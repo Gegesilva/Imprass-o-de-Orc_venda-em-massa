@@ -17,7 +17,7 @@ try {
   }
 } catch (RuntimeException $e) {
   $erro = $e->getMessage();
-  $opcoes = array('operacoes' => array(), 'status' => array(), 'cidades' => array(), 'estados' => array());
+  $opcoes = array('empresas' => array(), 'classificacoes' => array(), 'operacoes' => array(), 'status' => array(), 'cidades' => array(), 'estados' => array());
 }
 
 function h($valor)
@@ -88,6 +88,14 @@ function dataBr($valor)
           <label><input type="radio" name="tipo" value="venda" <?= $filtros['tipo'] === 'venda' ? 'checked' : '' ?>><span>Venda</span></label>
         </div>
         <div class="filter-grid">
+          <label><span>Empresa</span><select name="empresa">
+              <option value="">Todas as empresas</option><?php foreach ($opcoes['empresas'] as $item): ?>
+                <option value="<?= h($item['Codigo']) ?>" <?= $filtros['empresa'] === trim((string) $item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?>
+            </select></label>
+          <label><span>Classificação de venda</span><select name="classificacao">
+              <option value="">Todas as classificações</option><?php foreach ($opcoes['classificacoes'] as $item): ?>
+                <option value="<?= h($item['Codigo']) ?>" <?= $filtros['classificacao'] === trim((string) $item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?>
+            </select></label>
           <label><span>Operação</span><select name="operacao">
               <option value="">Todas as operações ativas</option><?php foreach ($opcoes['operacoes'] as $item): ?>
                 <option value="<?= h($item['Codigo']) ?>" <?= $filtros['operacao'] === trim((string) $item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?>
@@ -118,15 +126,18 @@ function dataBr($valor)
           <div>
             <p class="eyebrow">Resultado</p>
             <h3><?= count($documentos) ?> documento(s) encontrado(s)</h3>
+            <?php if ($documentos): ?><span id="printSelectionCount" class="selection-count"><?= count($documentos) ?> selecionado(s)</span><?php endif; ?>
           </div>
           <?php if ($documentos): ?>
             <form action="imprimir.php" method="post" target="_blank" id="printForm">
               <input type="hidden" name="tipo" value="<?= h($filtros['tipo']) ?>">
+              <input type="hidden" name="empresa" value="<?= h($filtros['empresa']) ?>">
+              <input type="hidden" name="classificacao" value="<?= h($filtros['classificacao']) ?>">
               <input type="hidden" name="operacao" value="<?= h($filtros['operacao']) ?>">
               <input type="hidden" name="status" value="<?= h($filtros['status']) ?>">
               <input type="hidden" name="cidade" value="<?= h($filtros['cidade']) ?>">
               <input type="hidden" name="estado" value="<?= h($filtros['estado']) ?>">
-              <button class="btn btn-primary btn-print" type="submit">Imprimir todos</button>
+              <button class="btn btn-primary btn-print" type="submit" id="printSelectedButton">Imprimir todas selecionadas</button>
             </form>
           <?php endif; ?>
         </div>
@@ -135,6 +146,7 @@ function dataBr($valor)
             <table>
               <thead>
                 <tr>
+                  <th class="selection-column"><input type="checkbox" id="checkAllDocuments" checked aria-label="Selecionar todos os documentos"></th>
                   <th>Número</th>
                   <th>Tipo</th>
                   <th>Data</th>
@@ -147,6 +159,7 @@ function dataBr($valor)
               <tbody>
                 <?php foreach ($documentos as $doc): ?>
                   <tr>
+                    <td class="selection-column"><input type="checkbox" class="document-check" name="selecionados[]" value="<?= h(base64_encode(json_encode(array('empresa' => $doc['EmpresaCodigo'], 'codigo' => $doc['Codigo'])))) ?>" form="printForm" checked aria-label="Selecionar documento <?= h($doc['Codigo']) ?>"></td>
                     <td><strong><?= h($doc['Codigo']) ?></strong></td>
                     <td><?= h(ucfirst($filtros['tipo'])) ?></td>
                     <td><?= h(dataBr($doc['DataDocumento'])) ?></td>
