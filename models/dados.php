@@ -28,7 +28,8 @@ function consultarLista($conn, $sql, $parametros, $contexto)
 
 function carregarCidades($conn, $estado)
 {
-    if ($estado === '') return array();
+    if ($estado === '')
+        return array();
     return consultarLista(
         $conn,
         "SELECT DISTINCT TB00012_CIDADE Cidade FROM TB00012 WHERE TB00012_TABELA = 'TB01008' AND TB00012_TIPO = '01' AND TB00012_ESTADO = ? AND NULLIF(LTRIM(RTRIM(TB00012_CIDADE)), '') IS NOT NULL ORDER BY TB00012_CIDADE",

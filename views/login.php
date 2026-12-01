@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,9 +8,12 @@
   <link rel="icon" type="image/png" href="../img/icon.png">
   <link rel="stylesheet" href="../assets/css/EstiloLogin.css">
 </head>
+
 <body>
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-hidden="true">
-    <div class="loading-box"><div class="spinner"></div><strong>Entrando...</strong><small>Aguarde um momento</small></div>
+    <div class="loading-box">
+      <div class="spinner"></div><strong>Entrando...</strong><small>Aguarde um momento</small>
+    </div>
   </div>
   <main class="login-wrapper">
     <section class="login-card">
@@ -33,5 +37,5 @@
     });
   </script>
 </body>
-</html>
 
+</html>

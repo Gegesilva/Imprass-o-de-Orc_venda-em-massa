@@ -11,27 +11,28 @@ $documentos = array();
 $erro = '';
 
 try {
-    $opcoes = carregarFiltros($conn, $filtros['estado']);
-    if ($consultaSolicitada) {
-        $documentos = consultarDocumentos($conn, $filtros);
-    }
+  $opcoes = carregarFiltros($conn, $filtros['estado']);
+  if ($consultaSolicitada) {
+    $documentos = consultarDocumentos($conn, $filtros);
+  }
 } catch (RuntimeException $e) {
-    $erro = $e->getMessage();
-    $opcoes = array('operacoes' => array(), 'status' => array(), 'cidades' => array(), 'estados' => array());
+  $erro = $e->getMessage();
+  $opcoes = array('operacoes' => array(), 'status' => array(), 'cidades' => array(), 'estados' => array());
 }
 
 function h($valor)
 {
-    return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
+  return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
 }
 
 function dataBr($valor)
 {
-    return $valor instanceof DateTimeInterface ? $valor->format('d/m/Y') : '';
+  return $valor instanceof DateTimeInterface ? $valor->format('d/m/Y') : '';
 }
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,51 +40,85 @@ function dataBr($valor)
   <link rel="icon" href="../img/icon.png" type="image/png">
   <link rel="stylesheet" href="../assets/css/style.css">
 </head>
+
 <body>
   <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
-    <div class="loading-box"><div class="spinner"></div><strong id="loadingMessage">Carregando...</strong><small>Aguarde um momento</small></div>
+    <div class="loading-box">
+      <div class="spinner"></div><strong id="loadingMessage">Carregando...</strong><small>Aguarde um momento</small>
+    </div>
   </div>
 
   <header class="app-header">
     <div class="brand">
       <img src="../img/logo.png" alt="Logo">
-      <div><span>Databit Sistemas</span><h1>Controle de Requisições</h1></div>
+      <div><span>Databit Sistemas</span>
+        <h1>Controle de Requisições</h1>
+      </div>
     </div>
     <div class="user-actions">
       <span><?= h($usuarioLogado) ?></span>
-      <form action="../models/logout.php" method="post" data-no-loading><button type="submit" class="btn btn-ghost">Sair</button></form>
+      <form action="../models/logout.php" method="post" data-no-loading><button type="submit"
+          class="btn btn-ghost">Sair</button></form>
     </div>
   </header>
 
   <main class="page-shell">
     <section class="hero-card">
-      <div><p class="eyebrow">Impressão em lote</p><h2>Orçamentos e vendas</h2><p>Use os filtros abaixo e gere uma requisição por folha.</p></div>
+      <div>
+        <p class="eyebrow">Impressão em lote</p>
+        <h2>Orçamentos e vendas</h2>
+        <p>Use os filtros abaixo e gere uma requisição por folha.</p>
+      </div>
       <div class="hero-icon" aria-hidden="true">▤</div>
     </section>
 
-    <?php if ($erro !== ''): ?><div class="alert-error"><strong>Não foi possível consultar.</strong><br><?= h($erro) ?></div><?php endif; ?>
+    <?php if ($erro !== ''): ?>
+      <div class="alert-error"><strong>Não foi possível consultar.</strong><br><?= h($erro) ?></div><?php endif; ?>
 
     <section class="filter-card">
-          <form action="index.php" method="post" id="filterForm">
-        <div class="filter-heading"><div><h3>Filtros</h3><p>Selecione o tipo de documento e refine a consulta.</p></div><button class="btn btn-light" type="button" id="clearFilters">Limpar</button></div>
+      <form action="index.php" method="post" id="filterForm">
+        <div class="filter-heading">
+          <div>
+            <h3>Filtros</h3>
+            <p>Selecione o tipo de documento e refine a consulta.</p>
+          </div><button class="btn btn-light" type="button" id="clearFilters">Limpar</button>
+        </div>
         <div class="type-switch" role="radiogroup" aria-label="Tipo do documento">
           <label><input type="radio" name="tipo" value="orcamento" <?= $filtros['tipo'] === 'orcamento' ? 'checked' : '' ?>><span>Orçamento</span></label>
           <label><input type="radio" name="tipo" value="venda" <?= $filtros['tipo'] === 'venda' ? 'checked' : '' ?>><span>Venda</span></label>
         </div>
         <div class="filter-grid">
-          <label><span>Operação</span><select name="operacao"><option value="">Todas as operações ativas</option><?php foreach ($opcoes['operacoes'] as $item): ?><option value="<?= h($item['Codigo']) ?>" <?= $filtros['operacao'] === trim((string)$item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?></select></label>
-          <label><span>Status</span><select name="status"><option value="">Todos os status ativos</option><?php foreach ($opcoes['status'] as $item): ?><option value="<?= h($item['Codigo']) ?>" <?= $filtros['status'] === trim((string)$item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?></select></label>
-          <label><span>Estado</span><select name="estado" id="estadoFiltro"><option value="">Todos os estados</option><?php foreach ($opcoes['estados'] as $item): ?><option value="<?= h($item['Estado']) ?>" <?= $filtros['estado'] === trim((string)$item['Estado']) ? 'selected' : '' ?>><?= h($item['Estado']) ?></option><?php endforeach; ?></select></label>
-          <label><span>Cidade</span><select name="cidade" id="cidadeFiltro" data-selected="<?= h($filtros['cidade']) ?>" <?= $filtros['estado'] === '' ? 'disabled' : '' ?>><option value=""><?= $filtros['estado'] === '' ? 'Selecione um estado primeiro' : 'Todas as cidades' ?></option><?php foreach ($opcoes['cidades'] as $item): ?><option value="<?= h($item['Cidade']) ?>" <?= $filtros['cidade'] === trim((string)$item['Cidade']) ? 'selected' : '' ?>><?= h($item['Cidade']) ?></option><?php endforeach; ?></select></label>
+          <label><span>Operação</span><select name="operacao">
+              <option value="">Todas as operações ativas</option><?php foreach ($opcoes['operacoes'] as $item): ?>
+                <option value="<?= h($item['Codigo']) ?>" <?= $filtros['operacao'] === trim((string) $item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?>
+            </select></label>
+          <label><span>Status</span><select name="status">
+              <option value="">Todos os status ativos</option><?php foreach ($opcoes['status'] as $item): ?>
+                <option value="<?= h($item['Codigo']) ?>" <?= $filtros['status'] === trim((string) $item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?>
+            </select></label>
+          <label><span>Estado</span><select name="estado" id="estadoFiltro">
+              <option value="">Todos os estados</option><?php foreach ($opcoes['estados'] as $item): ?>
+                <option value="<?= h($item['Estado']) ?>" <?= $filtros['estado'] === trim((string) $item['Estado']) ? 'selected' : '' ?>><?= h($item['Estado']) ?></option><?php endforeach; ?>
+            </select></label>
+          <label><span>Cidade</span><select name="cidade" id="cidadeFiltro" data-selected="<?= h($filtros['cidade']) ?>"
+              <?= $filtros['estado'] === '' ? 'disabled' : '' ?>>
+              <option value=""><?= $filtros['estado'] === '' ? 'Selecione um estado primeiro' : 'Todas as cidades' ?>
+              </option><?php foreach ($opcoes['cidades'] as $item): ?>
+                <option value="<?= h($item['Cidade']) ?>" <?= $filtros['cidade'] === trim((string) $item['Cidade']) ? 'selected' : '' ?>><?= h($item['Cidade']) ?></option><?php endforeach; ?>
+            </select></label>
         </div>
-        <div class="filter-actions"><button class="btn btn-primary" type="submit" name="consultar" value="1">Filtrar documentos</button></div>
+        <div class="filter-actions"><button class="btn btn-primary" type="submit" name="consultar" value="1">Filtrar
+            documentos</button></div>
       </form>
     </section>
 
     <?php if ($consultaSolicitada && $erro === ''): ?>
       <section class="results-card">
         <div class="results-header">
-          <div><p class="eyebrow">Resultado</p><h3><?= count($documentos) ?> documento(s) encontrado(s)</h3></div>
+          <div>
+            <p class="eyebrow">Resultado</p>
+            <h3><?= count($documentos) ?> documento(s) encontrado(s)</h3>
+          </div>
           <?php if ($documentos): ?>
             <form action="imprimir.php" method="post" target="_blank" id="printForm">
               <input type="hidden" name="tipo" value="<?= h($filtros['tipo']) ?>">
@@ -96,14 +131,43 @@ function dataBr($valor)
           <?php endif; ?>
         </div>
         <?php if ($documentos): ?>
-          <div class="table-wrap"><table><thead><tr><th>Número</th><th>Tipo</th><th>Data</th><th>Cliente</th><th>Operação</th><th>Status</th><th>Cidade/UF</th></tr></thead><tbody>
-          <?php foreach ($documentos as $doc): ?><tr><td><strong><?= h($doc['Codigo']) ?></strong></td><td><?= h(ucfirst($filtros['tipo'])) ?></td><td><?= h(dataBr($doc['DataDocumento'])) ?></td><td><strong><?= h($doc['ClienteNome']) ?></strong><small><?= h($doc['ClienteCodigo']) ?></small></td><td><?= h($doc['OperacaoNome']) ?></td><td><span class="status-pill"><?= h($doc['StatusNome']) ?></span></td><td><?= h(trim($doc['ClienteCidade'] . ' / ' . $doc['ClienteEstado'], ' /')) ?></td></tr><?php endforeach; ?>
-          </tbody></table></div>
-        <?php else: ?><div class="empty-state"><div>⌕</div><h4>Nenhum documento encontrado</h4><p>Revise os filtros e faça uma nova consulta.</p></div><?php endif; ?>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Número</th>
+                  <th>Tipo</th>
+                  <th>Data</th>
+                  <th>Cliente</th>
+                  <th>Operação</th>
+                  <th>Status</th>
+                  <th>Cidade/UF</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($documentos as $doc): ?>
+                  <tr>
+                    <td><strong><?= h($doc['Codigo']) ?></strong></td>
+                    <td><?= h(ucfirst($filtros['tipo'])) ?></td>
+                    <td><?= h(dataBr($doc['DataDocumento'])) ?></td>
+                    <td><strong><?= h($doc['ClienteNome']) ?></strong><small><?= h($doc['ClienteCodigo']) ?></small></td>
+                    <td><?= h($doc['OperacaoNome']) ?></td>
+                    <td><span class="status-pill"><?= h($doc['StatusNome']) ?></span></td>
+                    <td><?= h(trim($doc['ClienteCidade'] . ' / ' . $doc['ClienteEstado'], ' /')) ?></td>
+                  </tr><?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php else: ?>
+          <div class="empty-state">
+            <div>⌕</div>
+            <h4>Nenhum documento encontrado</h4>
+            <p>Revise os filtros e faça uma nova consulta.</p>
+          </div><?php endif; ?>
       </section>
     <?php endif; ?>
   </main>
   <script src="../assets/js/inicio.js"></script>
 </body>
-</html>
 
+</html>

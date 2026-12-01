@@ -15,7 +15,8 @@ $estado = isset($_POST['estado']) ? trim($_POST['estado']) : '';
 try {
     $linhas = carregarCidades($conn, $estado);
     $cidades = array();
-    foreach ($linhas as $linha) $cidades[] = $linha['Cidade'];
+    foreach ($linhas as $linha)
+        $cidades[] = $linha['Cidade'];
     echo json_encode($cidades, JSON_UNESCAPED_UNICODE);
 } catch (RuntimeException $e) {
     http_response_code(500);
