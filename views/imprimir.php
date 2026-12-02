@@ -131,11 +131,13 @@ function quantidadeTotal($itens)
             <div class="document-caption">Controle de Requisição</div>
             <div class="generated-at"><?= h(date('d/m/Y H:i:s')) ?></div>
             <h1>REQUISIÇÃO DE <?= h(mb_strtoupper($cfgDocumento['rotulo'], 'UTF-8')) ?></h1>
-            <p><b>REQUISIÇÃO:</b> <?= h(valor($doc, 'Codigo')) ?> <b><?= h(mb_strtoupper($cfgDocumento['rotulo'], 'UTF-8')) ?>
+            <p><b>REQUISIÇÃO:</b> <?= h(valor($doc, 'Codigo')) ?>
+              <b><?= h(mb_strtoupper($cfgDocumento['rotulo'], 'UTF-8')) ?>
                 Nº:</b> <?= h(valor($doc, 'Codigo')) ?></p>
             <p><b>VENDEDOR:</b> <?= h(trim(valor($doc, 'VendedorCodigo') . ' ' . valor($doc, 'VendedorNome'))) ?></p>
             <p><b>PAGTO:</b> <?= h(valor($doc, 'CondicaoPagamento')) ?> &nbsp; <b>OPERAÇÃO:</b>
-              <?= h(trim(valor($doc, 'OperacaoCodigo') . ' ' . valor($doc, 'OperacaoNome'))) ?></p>
+              <?= h(trim(valor($doc, 'OperacaoCodigo') . ' ' . valor($doc, 'OperacaoNome'))) ?>
+            </p>
             <p><b>TÉCNICO:</b> <?= h(trim(valor($doc, 'TecnicoCodigo') . ' ' . valor($doc, 'TecnicoNome'))) ?></p>
             <p><b>STATUS:</b> <?= h(trim(valor($doc, 'StatusCodigo') . ' ' . valor($doc, 'StatusNome'))) ?></p>
           </div>
@@ -153,18 +155,22 @@ function quantidadeTotal($itens)
           <div><b>CLIENTE:</b> <span><?= h(valor($doc, 'ClienteCodigo')) ?> &nbsp;
               <?= h(valor($doc, 'ClienteNome')) ?></span></div>
           <div><b>FANTASIA:</b> <span><?= h(valor($doc, 'ClienteFantasia')) ?></span></div>
-          <div><b>CLASSIFICAÇÃO:</b> <span><?= h(trim(valor($doc, 'ClassificacaoCodigo') . ' ' . valor($doc, 'ClassificacaoNome'))) ?></span></div>
+          <div><b>CLASSIFICAÇÃO:</b>
+            <span><?= h(trim(valor($doc, 'ClassificacaoCodigo') . ' ' . valor($doc, 'ClassificacaoNome'))) ?></span></div>
           <div class="wide"><b>ENDEREÇO:</b> <span><?= h(valor($doc, 'ClienteEndereco')) ?></span><b>Nº:</b>
             <span><?= h(valor($doc, 'ClienteNumero')) ?></span><b>COMPLEMENTO:</b>
-            <span><?= h(valor($doc, 'ClienteComplemento')) ?></span></div>
+            <span><?= h(valor($doc, 'ClienteComplemento')) ?></span>
+          </div>
           <div class="wide"><b>BAIRRO:</b> <span><?= h(valor($doc, 'ClienteBairro')) ?></span><b>CIDADE:</b>
             <span><?= h(valor($doc, 'ClienteCidade')) ?></span><b>ESTADO:</b>
             <span><?= h(valor($doc, 'ClienteEstado')) ?></span><b>CEP:</b>
-            <span><?= h(valor($doc, 'ClienteCep')) ?></span></div>
+            <span><?= h(valor($doc, 'ClienteCep')) ?></span>
+          </div>
           <div class="wide"><b>FONE:</b> <span><?= h(valor($doc, 'ClienteFone')) ?></span><b>CPF/CNPJ:</b>
             <span><?= h($pessoa) ?></span><b>INSC. EST:</b>
             <span><?= h(valor($doc, 'ClienteInscricaoEstadual')) ?></span><b>CONTATO:</b>
-            <span><?= h(valor($doc, 'ClienteContato')) ?></span></div>
+            <span><?= h(valor($doc, 'ClienteContato')) ?></span>
+          </div>
           <div><b>EMAIL:</b> <span><?= h(valor($doc, 'ClienteEmail')) ?></span></div>
         </section>
 

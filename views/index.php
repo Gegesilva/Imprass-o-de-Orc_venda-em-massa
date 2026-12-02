@@ -84,14 +84,47 @@ function dataBr($valor)
           </div><button class="btn btn-light" type="button" id="clearFilters">Limpar</button>
         </div>
         <div class="filter-grid">
-          <label><span>Período inicial</span><input type="date" class="period-input" name="data_inicio" value="<?= h($filtros['data_inicio']) ?>" data-default="<?= h((new DateTimeImmutable('today', new DateTimeZone('America/Sao_Paulo')))->sub(new DateInterval('P60D'))->format('Y-m-d')) ?>" required></label>
-          <label><span>Período final</span><input type="date" class="period-input" name="data_fim" value="<?= h($filtros['data_fim']) ?>" data-default="<?= h((new DateTimeImmutable('today', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d')) ?>" required></label>
-          <label><span>Empresa</span><input type="text" class="autocomplete-filter" name="empresa" list="empresasLista" value="<?= h($filtros['empresa']) ?>" placeholder="Digite código ou nome" autocomplete="off"><datalist id="empresasLista"><?php foreach ($opcoes['empresas'] as $item): ?><option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?></datalist></label>
-          <label><span>Classificação de venda</span><input type="text" class="autocomplete-filter" name="classificacao" list="classificacoesLista" value="<?= h($filtros['classificacao']) ?>" placeholder="Digite código ou nome" autocomplete="off"><datalist id="classificacoesLista"><?php foreach ($opcoes['classificacoes'] as $item): ?><option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?></datalist></label>
-          <label><span>Operação</span><input type="text" class="autocomplete-filter" name="operacao" list="operacoesLista" value="<?= h($filtros['operacao']) ?>" placeholder="Digite código ou nome" autocomplete="off"><datalist id="operacoesLista"><?php foreach ($opcoes['operacoes'] as $item): ?><option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?></datalist></label>
-          <label><span>Status</span><input type="text" class="autocomplete-filter" name="status" list="statusLista" value="<?= h($filtros['status']) ?>" placeholder="Digite código ou nome" autocomplete="off"><datalist id="statusLista"><?php foreach ($opcoes['status'] as $item): ?><option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?></datalist></label>
-          <label><span>Estado</span><input type="text" class="autocomplete-filter" name="estado" id="estadoFiltro" list="estadosLista" value="<?= h($filtros['estado']) ?>" placeholder="Digite a UF" autocomplete="off"><datalist id="estadosLista"><?php foreach ($opcoes['estados'] as $item): ?><option value="<?= h($item['Estado']) ?>"></option><?php endforeach; ?></datalist></label>
-          <label><span>Cidade</span><input type="text" class="autocomplete-filter" name="cidade" id="cidadeFiltro" list="cidadesLista" value="<?= h($filtros['cidade']) ?>" placeholder="<?= $filtros['estado'] === '' ? 'Digite primeiro o estado' : 'Digite a cidade' ?>" autocomplete="off" <?= $filtros['estado'] === '' ? 'disabled' : '' ?>><datalist id="cidadesLista"><?php foreach ($opcoes['cidades'] as $item): ?><option value="<?= h($item['Cidade']) ?>"></option><?php endforeach; ?></datalist></label>
+          <label><span>Período inicial</span><input type="date" class="period-input" name="data_inicio"
+              value="<?= h($filtros['data_inicio']) ?>"
+              data-default="<?= h((new DateTimeImmutable('today', new DateTimeZone('America/Sao_Paulo')))->sub(new DateInterval('P60D'))->format('Y-m-d')) ?>"
+              required></label>
+          <label><span>Período final</span><input type="date" class="period-input" name="data_fim"
+              value="<?= h($filtros['data_fim']) ?>"
+              data-default="<?= h((new DateTimeImmutable('today', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d')) ?>"
+              required></label>
+          <label><span>Empresa</span><input type="text" class="autocomplete-filter" name="empresa" list="empresasLista"
+              value="<?= h($filtros['empresa']) ?>" placeholder="Digite código ou nome" autocomplete="off"><datalist
+              id="empresasLista"><?php foreach ($opcoes['empresas'] as $item): ?>
+                <option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?>
+            </datalist></label>
+          <label><span>Classificação de venda</span><input type="text" class="autocomplete-filter" name="classificacao"
+              list="classificacoesLista" value="<?= h($filtros['classificacao']) ?>" placeholder="Digite código ou nome"
+              autocomplete="off"><datalist
+              id="classificacoesLista"><?php foreach ($opcoes['classificacoes'] as $item): ?>
+                <option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?>
+            </datalist></label>
+          <label><span>Operação</span><input type="text" class="autocomplete-filter" name="operacao"
+              list="operacoesLista" value="<?= h($filtros['operacao']) ?>" placeholder="Digite código ou nome"
+              autocomplete="off"><datalist id="operacoesLista"><?php foreach ($opcoes['operacoes'] as $item): ?>
+                <option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?>
+            </datalist></label>
+          <label><span>Status</span><input type="text" class="autocomplete-filter" name="status" list="statusLista"
+              value="<?= h($filtros['status']) ?>" placeholder="Digite código ou nome" autocomplete="off"><datalist
+              id="statusLista"><?php foreach ($opcoes['status'] as $item): ?>
+                <option value="<?= h($item['Codigo'] . ' - ' . $item['Nome']) ?>"></option><?php endforeach; ?>
+            </datalist></label>
+          <label><span>Estado</span><input type="text" class="autocomplete-filter" name="estado" id="estadoFiltro"
+              list="estadosLista" value="<?= h($filtros['estado']) ?>" placeholder="Digite a UF"
+              autocomplete="off"><datalist id="estadosLista"><?php foreach ($opcoes['estados'] as $item): ?>
+                <option value="<?= h($item['Estado']) ?>"></option><?php endforeach; ?>
+            </datalist></label>
+          <label><span>Cidade</span><input type="text" class="autocomplete-filter" name="cidade" id="cidadeFiltro"
+              list="cidadesLista" value="<?= h($filtros['cidade']) ?>"
+              placeholder="<?= $filtros['estado'] === '' ? 'Digite primeiro o estado' : 'Digite a cidade' ?>"
+              autocomplete="off" <?= $filtros['estado'] === '' ? 'disabled' : '' ?>><datalist
+              id="cidadesLista"><?php foreach ($opcoes['cidades'] as $item): ?>
+                <option value="<?= h($item['Cidade']) ?>"></option><?php endforeach; ?>
+            </datalist></label>
         </div>
         <div class="filter-actions"><button class="btn btn-primary" type="submit" name="consultar" value="1">Filtrar
             documentos</button></div>
@@ -104,7 +137,9 @@ function dataBr($valor)
           <div>
             <p class="eyebrow">Resultado</p>
             <h3><?= count($documentos) ?> documento(s) encontrado(s)</h3>
-            <?php if ($documentos): ?><div class="results-meta"><span id="visibleDocumentCount"><?= count($documentos) ?> visível(is)</span><span id="printSelectionCount"><?= count($documentos) ?> selecionado(s)</span></div><?php endif; ?>
+            <?php if ($documentos): ?>
+              <div class="results-meta"><span id="visibleDocumentCount"><?= count($documentos) ?> visível(is)</span><span
+                  id="printSelectionCount"><?= count($documentos) ?> selecionado(s)</span></div><?php endif; ?>
           </div>
           <?php if ($documentos): ?>
             <form action="imprimir.php" method="post" target="_blank" id="printForm">
@@ -116,7 +151,8 @@ function dataBr($valor)
               <input type="hidden" name="status" value="<?= h($filtros['status']) ?>">
               <input type="hidden" name="cidade" value="<?= h($filtros['cidade']) ?>">
               <input type="hidden" name="estado" value="<?= h($filtros['estado']) ?>">
-              <button class="btn btn-primary btn-print" type="submit" id="printSelectedButton">Imprimir todas selecionadas</button>
+              <button class="btn btn-primary btn-print" type="submit" id="printSelectedButton">Imprimir todas
+                selecionadas</button>
             </form>
           <?php endif; ?>
         </div>
@@ -125,7 +161,8 @@ function dataBr($valor)
             <table id="documentsTable">
               <thead>
                 <tr>
-                  <th class="selection-column"><input type="checkbox" id="checkAllDocuments" checked aria-label="Selecionar todos os documentos"></th>
+                  <th class="selection-column"><input type="checkbox" id="checkAllDocuments" checked
+                      aria-label="Selecionar todos os documentos"></th>
                   <th>Número</th>
                   <th>Tipo</th>
                   <th>Data</th>
@@ -136,19 +173,28 @@ function dataBr($valor)
                 </tr>
                 <tr class="column-filters">
                   <th class="selection-column"></th>
-                  <th><input type="search" data-column="1" placeholder="Pesquisar número" aria-label="Pesquisar por número" autocomplete="off"></th>
-                  <th><input type="search" data-column="2" placeholder="Pesquisar tipo" aria-label="Pesquisar por tipo" autocomplete="off"></th>
-                  <th><input type="search" data-column="3" placeholder="Pesquisar data" aria-label="Pesquisar por data" autocomplete="off"></th>
-                  <th><input type="search" data-column="4" placeholder="Pesquisar cliente" aria-label="Pesquisar por cliente" autocomplete="off"></th>
-                  <th><input type="search" data-column="5" placeholder="Pesquisar operação" aria-label="Pesquisar por operação" autocomplete="off"></th>
-                  <th><input type="search" data-column="6" placeholder="Pesquisar status" aria-label="Pesquisar por status" autocomplete="off"></th>
-                  <th><input type="search" data-column="7" placeholder="Pesquisar classificação" aria-label="Pesquisar por classificação" autocomplete="off"></th>
+                  <th><input type="search" data-column="1" placeholder="Pesquisar número" aria-label="Pesquisar por número"
+                      autocomplete="off"></th>
+                  <th><input type="search" data-column="2" placeholder="Pesquisar tipo" aria-label="Pesquisar por tipo"
+                      autocomplete="off"></th>
+                  <th><input type="search" data-column="3" placeholder="Pesquisar data" aria-label="Pesquisar por data"
+                      autocomplete="off"></th>
+                  <th><input type="search" data-column="4" placeholder="Pesquisar cliente"
+                      aria-label="Pesquisar por cliente" autocomplete="off"></th>
+                  <th><input type="search" data-column="5" placeholder="Pesquisar operação"
+                      aria-label="Pesquisar por operação" autocomplete="off"></th>
+                  <th><input type="search" data-column="6" placeholder="Pesquisar status" aria-label="Pesquisar por status"
+                      autocomplete="off"></th>
+                  <th><input type="search" data-column="7" placeholder="Pesquisar classificação"
+                      aria-label="Pesquisar por classificação" autocomplete="off"></th>
                 </tr>
               </thead>
               <tbody id="documentsTableBody">
                 <?php foreach ($documentos as $doc): ?>
                   <tr class="document-row">
-                    <td class="selection-column"><input type="checkbox" class="document-check" name="selecionados[]" value="<?= h(base64_encode(json_encode(array('tipo' => $doc['TipoDocumento'], 'empresa' => $doc['EmpresaCodigo'], 'codigo' => $doc['Codigo'])))) ?>" form="printForm" checked aria-label="Selecionar documento <?= h($doc['Codigo']) ?>"></td>
+                    <td class="selection-column"><input type="checkbox" class="document-check" name="selecionados[]"
+                        value="<?= h(base64_encode(json_encode(array('tipo' => $doc['TipoDocumento'], 'empresa' => $doc['EmpresaCodigo'], 'codigo' => $doc['Codigo'])))) ?>"
+                        form="printForm" checked aria-label="Selecionar documento <?= h($doc['Codigo']) ?>"></td>
                     <td><strong><?= h($doc['Codigo']) ?></strong></td>
                     <td><?= h($doc['TipoRotulo']) ?></td>
                     <td><?= h(dataBr($doc['DataDocumento'])) ?></td>
@@ -157,7 +203,9 @@ function dataBr($valor)
                     <td><span class="status-pill"><?= h($doc['StatusNome']) ?></span></td>
                     <td><?= h($doc['ClassificacaoNome']) ?></td>
                   </tr><?php endforeach; ?>
-                <tr id="noColumnResults" hidden><td colspan="8" class="column-empty-state">Nenhum documento corresponde às pesquisas informadas.</td></tr>
+                <tr id="noColumnResults" hidden>
+                  <td colspan="8" class="column-empty-state">Nenhum documento corresponde às pesquisas informadas.</td>
+                </tr>
               </tbody>
             </table>
           </div>
