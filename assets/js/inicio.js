@@ -98,6 +98,48 @@
   });
   updateDocumentSelection();
 
+  const columnFilterInputs = Array.from(document.querySelectorAll('.column-filters input[data-column]'));
+  const documentRows = Array.from(document.querySelectorAll('.document-row'));
+  const visibleDocumentCount = document.getElementById('visibleDocumentCount');
+  const noColumnResults = document.getElementById('noColumnResults');
+
+  function normalizeSearchText(value) {
+    return (value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+  }
+
+  const searchableRows = documentRows.map(function (row) {
+    return {
+      element: row,
+      columns: Array.from(row.cells).map(function (cell) { return normalizeSearchText(cell.textContent); })
+    };
+  });
+
+  function applyColumnFilters() {
+    const activeFilters = columnFilterInputs.map(function (input) {
+      return { column: Number(input.dataset.column), value: normalizeSearchText(input.value) };
+    }).filter(function (filter) { return filter.value !== ''; });
+
+    let visible = 0;
+    searchableRows.forEach(function (entry) {
+      const matches = activeFilters.every(function (filter) {
+        return (entry.columns[filter.column] || '').includes(filter.value);
+      });
+      entry.element.hidden = !matches;
+      if (matches) visible += 1;
+    });
+
+    if (visibleDocumentCount) visibleDocumentCount.textContent = visible + ' visível(is)';
+    if (noColumnResults) noColumnResults.hidden = visible !== 0;
+  }
+
+  let columnFilterTimer = null;
+  columnFilterInputs.forEach(function (input) {
+    input.addEventListener('input', function () {
+      window.clearTimeout(columnFilterTimer);
+      columnFilterTimer = window.setTimeout(applyColumnFilters, 120);
+    });
+  });
+
   window.addEventListener('pageshow', hideLoading);
 }());
 

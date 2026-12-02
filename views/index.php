@@ -128,7 +128,7 @@ function dataBr($valor)
           <div>
             <p class="eyebrow">Resultado</p>
             <h3><?= count($documentos) ?> documento(s) encontrado(s)</h3>
-            <?php if ($documentos): ?><span id="printSelectionCount" class="selection-count"><?= count($documentos) ?> selecionado(s)</span><?php endif; ?>
+            <?php if ($documentos): ?><div class="results-meta"><span id="visibleDocumentCount"><?= count($documentos) ?> visível(is)</span><span id="printSelectionCount"><?= count($documentos) ?> selecionado(s)</span></div><?php endif; ?>
           </div>
           <?php if ($documentos): ?>
             <form action="imprimir.php" method="post" target="_blank" id="printForm">
@@ -147,7 +147,7 @@ function dataBr($valor)
         </div>
         <?php if ($documentos): ?>
           <div class="table-wrap">
-            <table>
+            <table id="documentsTable">
               <thead>
                 <tr>
                   <th class="selection-column"><input type="checkbox" id="checkAllDocuments" checked aria-label="Selecionar todos os documentos"></th>
@@ -159,10 +159,20 @@ function dataBr($valor)
                   <th>Status</th>
                   <th>Cidade/UF</th>
                 </tr>
+                <tr class="column-filters">
+                  <th class="selection-column"></th>
+                  <th><input type="search" data-column="1" placeholder="Pesquisar número" aria-label="Pesquisar por número" autocomplete="off"></th>
+                  <th><input type="search" data-column="2" placeholder="Pesquisar tipo" aria-label="Pesquisar por tipo" autocomplete="off"></th>
+                  <th><input type="search" data-column="3" placeholder="Pesquisar data" aria-label="Pesquisar por data" autocomplete="off"></th>
+                  <th><input type="search" data-column="4" placeholder="Pesquisar cliente" aria-label="Pesquisar por cliente" autocomplete="off"></th>
+                  <th><input type="search" data-column="5" placeholder="Pesquisar operação" aria-label="Pesquisar por operação" autocomplete="off"></th>
+                  <th><input type="search" data-column="6" placeholder="Pesquisar status" aria-label="Pesquisar por status" autocomplete="off"></th>
+                  <th><input type="search" data-column="7" placeholder="Pesquisar cidade/UF" aria-label="Pesquisar por cidade ou estado" autocomplete="off"></th>
+                </tr>
               </thead>
-              <tbody>
+              <tbody id="documentsTableBody">
                 <?php foreach ($documentos as $doc): ?>
-                  <tr>
+                  <tr class="document-row">
                     <td class="selection-column"><input type="checkbox" class="document-check" name="selecionados[]" value="<?= h(base64_encode(json_encode(array('empresa' => $doc['EmpresaCodigo'], 'codigo' => $doc['Codigo'])))) ?>" form="printForm" checked aria-label="Selecionar documento <?= h($doc['Codigo']) ?>"></td>
                     <td><strong><?= h($doc['Codigo']) ?></strong></td>
                     <td><?= h(ucfirst($filtros['tipo'])) ?></td>
@@ -172,6 +182,7 @@ function dataBr($valor)
                     <td><span class="status-pill"><?= h($doc['StatusNome']) ?></span></td>
                     <td><?= h(trim($doc['ClienteCidade'] . ' / ' . $doc['ClienteEstado'], ' /')) ?></td>
                   </tr><?php endforeach; ?>
+                <tr id="noColumnResults" hidden><td colspan="8" class="column-empty-state">Nenhum documento corresponde às pesquisas informadas.</td></tr>
               </tbody>
             </table>
           </div>
