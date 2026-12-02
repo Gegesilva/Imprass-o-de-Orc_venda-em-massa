@@ -17,6 +17,23 @@ body { margin: 0; color: #050505; background: #dfe5e9; font-family: Arial, Helve
 .barcode-unit { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .6mm; text-align: center; }.barcode { position: relative; z-index: 2; max-width: 100%; height: 11mm; }.barcode-fallback { position: absolute; z-index: 1; width: 75%; height: 10mm; background: repeating-linear-gradient(90deg,#000 0,#000 .35mm,#fff .35mm,#fff .7mm,#000 .7mm,#000 1.3mm,#fff 1.3mm,#fff 1.65mm); }.composite-barcode strong { font-size: 3.7mm; }.composite-barcode .barcode { height: 10mm; }
 .additional-notes { min-height: 15mm; padding: 1.3mm; border: .3mm solid #111; border-top: 0; font-size: 2.2mm; }
 .empty-print { max-width: 700px; margin: 60px auto; padding: 30px; background: #fff; border-radius: 12px; text-align: center; }
-@media print { body { background: #fff; }.screen-toolbar,.no-print { display: none !important; }.paper { margin: 0; box-shadow: none; } }
+@media print {
+  html, body { width: 210mm; margin: 0; padding: 0; background: #fff; }
+  .screen-toolbar,.no-print { display: none !important; }
+  .paper {
+    height: 296mm;
+    margin: 0;
+    box-shadow: none;
+    overflow: hidden;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .paper:not(:last-of-type) {
+    break-after: page;
+    page-break-after: always;
+  }
+}
 @media screen and (max-width: 850px) { .paper { transform-origin: top left; } }
 
