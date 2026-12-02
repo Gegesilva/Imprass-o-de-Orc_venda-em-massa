@@ -59,6 +59,11 @@ function dataCodigo($valor)
   return $valor instanceof DateTimeInterface ? $valor->format('dmY') : '';
 }
 
+function horaBr($valor)
+{
+  return $valor instanceof DateTimeInterface ? $valor->format('H:i') : '';
+}
+
 function documentoPessoa($doc)
 {
   $cnpj = preg_replace('/\D+/', '', (string) valor($doc, 'ClienteCnpj'));
@@ -133,7 +138,8 @@ function quantidadeTotal($itens)
             <h1>REQUISIÇÃO DE <?= h(mb_strtoupper($cfgDocumento['rotulo'], 'UTF-8')) ?></h1>
             <p><b>REQUISIÇÃO:</b> <?= h(valor($doc, 'Codigo')) ?>
               <b><?= h(mb_strtoupper($cfgDocumento['rotulo'], 'UTF-8')) ?>
-                Nº:</b> <?= h(valor($doc, 'Codigo')) ?></p>
+                Nº:</b> <?= h(valor($doc, 'Codigo')) ?>
+            </p>
             <p><b>VENDEDOR:</b> <?= h(trim(valor($doc, 'VendedorCodigo') . ' ' . valor($doc, 'VendedorNome'))) ?></p>
             <p><b>PAGTO:</b> <?= h(valor($doc, 'CondicaoPagamento')) ?> &nbsp; <b>OPERAÇÃO:</b>
               <?= h(trim(valor($doc, 'OperacaoCodigo') . ' ' . valor($doc, 'OperacaoNome'))) ?>
@@ -146,7 +152,7 @@ function quantidadeTotal($itens)
             <p><b>HORAS:</b> <?= h(valor($doc, 'HorasTrabalhadas')) ?></p>
             <p><b>INÍCIO:</b> <?= h(valor($doc, 'HoraInicio')) ?></p>
             <p><b>FIM:</b> <?= h(valor($doc, 'HoraFim')) ?></p>
-            <p><b>O.S.:</b></p>
+            <p><b>O.S.:</b> <?= h(valor($doc, 'OrdemServico')) ?></p>
             <p><b>N.FISCAL:</b> <?= h(valor($doc, 'NotaFiscal')) ?></p>
           </div>
         </header>
@@ -156,7 +162,8 @@ function quantidadeTotal($itens)
               <?= h(valor($doc, 'ClienteNome')) ?></span></div>
           <div><b>FANTASIA:</b> <span><?= h(valor($doc, 'ClienteFantasia')) ?></span></div>
           <div><b>CLASSIFICAÇÃO:</b>
-            <span><?= h(trim(valor($doc, 'ClassificacaoCodigo') . ' ' . valor($doc, 'ClassificacaoNome'))) ?></span></div>
+            <span><?= h(trim(valor($doc, 'ClassificacaoCodigo') . ' ' . valor($doc, 'ClassificacaoNome'))) ?></span>
+          </div>
           <div class="wide"><b>ENDEREÇO:</b> <span><?= h(valor($doc, 'ClienteEndereco')) ?></span><b>Nº:</b>
             <span><?= h(valor($doc, 'ClienteNumero')) ?></span><b>COMPLEMENTO:</b>
             <span><?= h(valor($doc, 'ClienteComplemento')) ?></span>
@@ -175,9 +182,11 @@ function quantidadeTotal($itens)
         </section>
 
         <section class="equipment-section">
-          <div><b>Equipamento Destinado:</b></div>
-          <div class="equipment-grid"><b>PAT:</b><span></span><b>Local:</b><span></span></div>
-          <div class="counter-line"><b>ENTREGA:</b><span></span><b>Contador
+          <div><b>Equipamento Destinado:</b> <span><?= h(valor($doc, 'EquipamentoDestinado')) ?></span></div>
+          <div class="equipment-grid">
+            <b>PAT:</b><span><?= h(valor($doc, 'PAT')) ?></span><b>SÉRIE:</b><span><?= h(valor($doc, 'Serie')) ?></span><b>Local:</b><span><?= h(valor($doc, 'LocalEquipamento')) ?></span>
+          </div>
+          <div class="counter-line"><b>ENTREGA:</b><span><?= h(dataBr(valor($doc, 'DataEntrega'))) ?></span><b>Contador
               TOTAL:</b><span><?= h(valor($doc, 'ContadorTotal')) ?></span><b>Contador
               P/B:</b><span><?= h(valor($doc, 'ContadorPB')) ?></span><b>Contador
               COLOR:</b><span><?= h(valor($doc, 'ContadorColor')) ?></span></div>
@@ -222,14 +231,15 @@ function quantidadeTotal($itens)
           <h2>INFORMAÇÕES DE ENTREGA</h2>
           <div class="delivery-grid">
             <div>
-              <p><b>MOTORISTA:</b></p>
-              <p><b>CONFERIDO POR:</b></p>
+              <p><b>MOTORISTA:</b> <?= h(trim(valor($doc, 'MotoristaCodigo') . ' ' . valor($doc, 'MotoristaNome'))) ?></p>
+              <p><b>CONFERIDO POR:</b> <?= h(valor($doc, 'ConferidoPor')) ?></p>
               <p><b>RECEBIDO POR:</b></p>
             </div>
             <div>
-              <p><b>DATA ENTREGA:</b> <?= h(dataBr($doc['DataEntrega'])) ?></p>
+              <p><b>DATA ENTREGA:</b> <?= h(dataBr(valor($doc, 'EntregaRoteirizacao'))) ?></p>
               <p><b>CÓD. SEDEX:</b></p>
-              <p><b>HR. SAÍDA:</b> &nbsp;&nbsp; <b>HR. ENTREGA:</b> &nbsp;&nbsp; <b>HR. RETORNO:</b></p>
+              <p><b>HR. SAÍDA:</b> <?= h(horaBr(valor($doc, 'SaidaRoteirizacao'))) ?> &nbsp;&nbsp; <b>HR. ENTREGA:</b>
+                <?= h(horaBr(valor($doc, 'EntregaRoteirizacao'))) ?> &nbsp;&nbsp; <b>HR. RETORNO:</b></p>
             </div>
           </div>
         </section>

@@ -119,6 +119,10 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
 {
     $tabela = $cfg['cabecalho'];
     $p = $cfg['prefixo'];
+    $ehVenda = $cfg['rotulo'] === 'Venda';
+    $joinRoteirizacao = $ehVenda
+        ? "LEFT JOIN TB02096 ROT ON ROT.TB02096_CODIGO = H.{$p}_CODIGO AND ROT.TB02096_TIPO = 'V'\n    LEFT JOIN TB01077 MOT ON MOT.TB01077_CODIGO = ROT.TB02096_CODMOTO"
+        : "LEFT JOIN TB02096 ROT ON 1 = 0\n    LEFT JOIN TB01077 MOT ON 1 = 0";
     $condicoes = array();
 
     $condicoes[] = "H.{$p}_DTCAD >= ?";
@@ -155,6 +159,7 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
         H.{$p}_HORASTRAB HorasTrabalhadas,
         H.{$p}_HORASCOM HoraInicio,
         H.{$p}_HORASFIM HoraFim,
+        H.{$p}_OS OrdemServico,
         H.{$p}_NTFISC NotaFiscal,
         CAST(H.{$p}_OBS AS varchar(max)) Observacoes,
         CAST(H.{$p}_OBSADD AS varchar(max)) ObservacoesAdicionais,
@@ -166,6 +171,15 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
         COALESCE(H.{$p}_CONTPB, 0) ContadorPB,
         COALESCE(H.{$p}_CONTCOLOR, 0) ContadorColor,
         H.{$p}_CLATENDE ClassificacaoCodigo,
+        H.{$p}_NUMSERIE Serie,
+        PRODEQUIP.TB01010_NOME EquipamentoDestinado,
+        EQUIP.TB02054_PAT PAT,
+        CONCAT(LOCEQUIP.TB02112_END, ' ', LOCEQUIP.TB02112_NUM, ' ', LOCEQUIP.TB02112_CIDADE, ' ', LOCEQUIP.TB02112_ESTADO) LocalEquipamento,
+        ROT.TB02096_CODMOTO MotoristaCodigo,
+        COALESCE(MOT.TB01077_NOME, ROT.TB02096_MOTORISTA) MotoristaNome,
+        ROT.TB02096_CONFERIDO ConferidoPor,
+        ROT.TB02096_DTSAIDA SaidaRoteirizacao,
+        ROT.TB02096_DTENTREGA EntregaRoteirizacao,
         CLI.TB01008_NOME ClienteNome,
         CLI.TB01008_FANTASIA ClienteFantasia,
         CLI.TB01008_CNPJ ClienteCnpj,
@@ -205,6 +219,12 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
     LEFT JOIN TB01022 OPE ON OPE.TB01022_CODIGO = H.{$p}_TIPODESC
     LEFT JOIN TB01021 STA ON STA.TB01021_CODIGO = H.{$p}_STATUS
     LEFT JOIN TB01068 CLA ON CLA.TB01068_CODIGO = H.{$p}_CLATENDE
+    LEFT JOIN TB02054 EQUIP ON EQUIP.TB02054_NUMSERIE = H.{$p}_NUMSERIE
+    LEFT JOIN TB01010 PRODEQUIP ON PRODEQUIP.TB01010_CODIGO = EQUIP.TB02054_PRODUTO
+    LEFT JOIN TB02112 LOCEQUIP ON LOCEQUIP.TB02112_NUMSERIE = H.{$p}_NUMSERIE
+        AND LOCEQUIP.TB02112_CODIGO = H.{$p}_CONTRATO
+        AND LOCEQUIP.TB02112_SITUACAO = 'A'
+    {$joinRoteirizacao}
     {$where}";
 }
 
