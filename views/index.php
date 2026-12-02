@@ -88,6 +88,8 @@ function dataBr($valor)
           <label><input type="radio" name="tipo" value="venda" <?= $filtros['tipo'] === 'venda' ? 'checked' : '' ?>><span>Venda</span></label>
         </div>
         <div class="filter-grid">
+          <label><span>Período inicial</span><input type="date" class="period-input" name="data_inicio" value="<?= h($filtros['data_inicio']) ?>" data-default="<?= h((new DateTimeImmutable('today', new DateTimeZone('America/Sao_Paulo')))->sub(new DateInterval('P60D'))->format('Y-m-d')) ?>" required></label>
+          <label><span>Período final</span><input type="date" class="period-input" name="data_fim" value="<?= h($filtros['data_fim']) ?>" data-default="<?= h((new DateTimeImmutable('today', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d')) ?>" required></label>
           <label><span>Empresa</span><select name="empresa">
               <option value="">Todas as empresas</option><?php foreach ($opcoes['empresas'] as $item): ?>
                 <option value="<?= h($item['Codigo']) ?>" <?= $filtros['empresa'] === trim((string) $item['Codigo']) ? 'selected' : '' ?>><?= h($item['Codigo'] . ' - ' . $item['Nome']) ?></option><?php endforeach; ?>
@@ -131,6 +133,8 @@ function dataBr($valor)
           <?php if ($documentos): ?>
             <form action="imprimir.php" method="post" target="_blank" id="printForm">
               <input type="hidden" name="tipo" value="<?= h($filtros['tipo']) ?>">
+              <input type="hidden" name="data_inicio" value="<?= h($filtros['data_inicio']) ?>">
+              <input type="hidden" name="data_fim" value="<?= h($filtros['data_fim']) ?>">
               <input type="hidden" name="empresa" value="<?= h($filtros['empresa']) ?>">
               <input type="hidden" name="classificacao" value="<?= h($filtros['classificacao']) ?>">
               <input type="hidden" name="operacao" value="<?= h($filtros['operacao']) ?>">

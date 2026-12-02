@@ -30,6 +30,7 @@
       const form = document.getElementById('filterForm');
       form.querySelector('input[value="orcamento"]').checked = true;
       form.querySelectorAll('select').forEach(function (select) { select.value = ''; });
+      form.querySelectorAll('.period-input').forEach(function (input) { input.value = input.dataset.default; });
       const cidade = document.getElementById('cidadeFiltro');
       cidade.innerHTML = '<option value="">Selecione um estado primeiro</option>';
       cidade.disabled = true;

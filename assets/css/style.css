@@ -26,8 +26,9 @@ body { margin: 0; color: var(--text); background: var(--bg); font-family: "Segoe
 .type-switch input:checked + span { color: #fff; background: var(--primary); box-shadow: 0 4px 12px rgba(43,102,156,.28); }
 .filter-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; }
 .filter-grid label span { display: block; margin: 0 0 7px; color: #4f6070; font-size: 12px; font-weight: 800; text-transform: uppercase; }
-select { width: 100%; min-height: 44px; padding: 0 38px 0 12px; color: #31485c; background: #f8fafb; border: 1px solid var(--border); border-radius: 9px; font: inherit; outline: none; }
-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(43,102,156,.12); }
+select, .filter-grid input[type="date"] { width: 100%; min-height: 44px; padding: 0 12px; color: #31485c; background: #f8fafb; border: 1px solid var(--border); border-radius: 9px; font: inherit; outline: none; }
+select { padding-right: 38px; }
+select:focus, .filter-grid input[type="date"]:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(43,102,156,.12); }
 .filter-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
 .btn { min-height: 42px; padding: 0 18px; border: 1px solid transparent; border-radius: 9px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: .2s ease; }
 .btn-primary { color: #fff; background: var(--primary); border-color: var(--primary); }

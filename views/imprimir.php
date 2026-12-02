@@ -93,6 +93,8 @@ function quantidadeTotal($itens)
     <div class="toolbar-actions">
       <form action="index.php" method="post">
         <input type="hidden" name="tipo" value="<?= h($filtros['tipo']) ?>">
+        <input type="hidden" name="data_inicio" value="<?= h($filtros['data_inicio']) ?>">
+        <input type="hidden" name="data_fim" value="<?= h($filtros['data_fim']) ?>">
         <input type="hidden" name="empresa" value="<?= h($filtros['empresa']) ?>">
         <input type="hidden" name="classificacao" value="<?= h($filtros['classificacao']) ?>">
         <input type="hidden" name="operacao" value="<?= h($filtros['operacao']) ?>">
