@@ -19,18 +19,18 @@ try {
   foreach ($selecionados as $token) {
     $json = base64_decode((string) $token, true);
     $identificacao = $json !== false ? json_decode($json, true) : null;
-    if (is_array($identificacao) && isset($identificacao['empresa'], $identificacao['codigo'])) {
-      $chavesSelecionadas[(string) $identificacao['empresa'] . '|' . (string) $identificacao['codigo']] = true;
+    if (is_array($identificacao) && isset($identificacao['tipo'], $identificacao['empresa'], $identificacao['codigo'])) {
+      $chavesSelecionadas[(string) $identificacao['tipo'] . '|' . (string) $identificacao['empresa'] . '|' . (string) $identificacao['codigo']] = true;
     }
   }
   $documentos = array_values(array_filter($documentos, function ($documento) use ($chavesSelecionadas) {
-    $chave = (string) $documento['EmpresaCodigo'] . '|' . (string) $documento['Codigo'];
+    $chave = (string) $documento['TipoDocumento'] . '|' . (string) $documento['EmpresaCodigo'] . '|' . (string) $documento['Codigo'];
     return isset($chavesSelecionadas[$chave]);
   }));
   foreach ($documentos as $indice => $documento) {
     $documentos[$indice]['Itens'] = consultarItensDocumento(
       $conn,
-      $filtros['tipo'],
+      $documento['TipoDocumento'],
       $documento['EmpresaCodigo'],
       $documento['Codigo']
     );
@@ -38,8 +38,6 @@ try {
 } catch (RuntimeException $e) {
   die('<pre>' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>');
 }
-
-$cfg = configuracaoDocumento($filtros['tipo']);
 
 function h($valor)
 {
@@ -83,7 +81,7 @@ function quantidadeTotal($itens)
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Impressão de <?= h($cfg['rotulo']) ?></title>
+  <title>Impressão de documentos</title>
   <link rel="stylesheet" href="../assets/css/impressao.css">
 </head>
 
@@ -92,7 +90,6 @@ function quantidadeTotal($itens)
     <div><strong><?= count($documentos) ?> documento(s)</strong><span>Uma requisição por folha A4</span></div>
     <div class="toolbar-actions">
       <form action="index.php" method="post">
-        <input type="hidden" name="tipo" value="<?= h($filtros['tipo']) ?>">
         <input type="hidden" name="data_inicio" value="<?= h($filtros['data_inicio']) ?>">
         <input type="hidden" name="data_fim" value="<?= h($filtros['data_fim']) ?>">
         <input type="hidden" name="empresa" value="<?= h($filtros['empresa']) ?>">
@@ -112,6 +109,7 @@ function quantidadeTotal($itens)
   <?php endif; ?>
 
   <?php foreach ($documentos as $doc):
+    $cfgDocumento = configuracaoDocumento($doc['TipoDocumento']);
     $itens = $doc['Itens'];
     $pessoa = documentoPessoa($doc);
     $codigoComposto = dataCodigo($doc['DataDocumento']) . '*' . $pessoa . '*' . valor($doc, 'Codigo');
@@ -132,8 +130,8 @@ function quantidadeTotal($itens)
           <div class="title-block">
             <div class="document-caption">Controle de Requisição</div>
             <div class="generated-at"><?= h(date('d/m/Y H:i:s')) ?></div>
-            <h1>REQUISIÇÃO DE <?= h(mb_strtoupper($cfg['rotulo'], 'UTF-8')) ?></h1>
-            <p><b>REQUISIÇÃO:</b> <?= h(valor($doc, 'Codigo')) ?> <b><?= h(mb_strtoupper($cfg['rotulo'], 'UTF-8')) ?>
+            <h1>REQUISIÇÃO DE <?= h(mb_strtoupper($cfgDocumento['rotulo'], 'UTF-8')) ?></h1>
+            <p><b>REQUISIÇÃO:</b> <?= h(valor($doc, 'Codigo')) ?> <b><?= h(mb_strtoupper($cfgDocumento['rotulo'], 'UTF-8')) ?>
                 Nº:</b> <?= h(valor($doc, 'Codigo')) ?></p>
             <p><b>VENDEDOR:</b> <?= h(trim(valor($doc, 'VendedorCodigo') . ' ' . valor($doc, 'VendedorNome'))) ?></p>
             <p><b>PAGTO:</b> <?= h(valor($doc, 'CondicaoPagamento')) ?> &nbsp; <b>OPERAÇÃO:</b>

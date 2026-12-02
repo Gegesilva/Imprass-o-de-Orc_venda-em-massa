@@ -2,7 +2,6 @@
 
 function lerFiltros($fonte)
 {
-    $tipo = isset($fonte['tipo']) && $fonte['tipo'] === 'venda' ? 'venda' : 'orcamento';
     $fuso = new DateTimeZone('America/Sao_Paulo');
     $hoje = new DateTimeImmutable('today', $fuso);
     $inicioPadrao = $hoje->sub(new DateInterval('P60D'))->format('Y-m-d');
@@ -10,7 +9,6 @@ function lerFiltros($fonte)
     $dataInicio = isset($fonte['data_inicio']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fonte['data_inicio']) ? $fonte['data_inicio'] : $inicioPadrao;
     $dataFim = isset($fonte['data_fim']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fonte['data_fim']) ? $fonte['data_fim'] : $fimPadrao;
     return array(
-        'tipo' => $tipo,
         'data_inicio' => $dataInicio,
         'data_fim' => $dataFim,
         'empresa' => isset($fonte['empresa']) ? trim($fonte['empresa']) : '',
@@ -42,8 +40,8 @@ function carregarCidades($conn, $estado)
         return array();
     return consultarLista(
         $conn,
-        "SELECT DISTINCT TB00012_CIDADE Cidade FROM TB00012 WHERE TB00012_TABELA = 'TB01008' AND TB00012_TIPO = '01' AND TB00012_ESTADO = ? AND NULLIF(LTRIM(RTRIM(TB00012_CIDADE)), '') IS NOT NULL ORDER BY TB00012_CIDADE",
-        array($estado),
+        "SELECT DISTINCT TB00012_CIDADE Cidade FROM TB00012 WHERE TB00012_TABELA = 'TB01008' AND TB00012_TIPO = '01' AND TB00012_ESTADO LIKE ? AND NULLIF(LTRIM(RTRIM(TB00012_CIDADE)), '') IS NOT NULL ORDER BY TB00012_CIDADE",
+        array($estado . '%'),
         'Consulta de cidades'
     );
 }
@@ -93,50 +91,60 @@ function configuracaoDocumento($tipo)
     return array('cabecalho' => 'TB02018', 'itens' => 'TB02019', 'prefixo' => 'TB02018', 'prefixoItem' => 'TB02019', 'rotulo' => 'Orçamento');
 }
 
-function consultarDocumentos($conn, $filtros)
+function codigoSugerido($valor)
 {
-    $cfg = configuracaoDocumento($filtros['tipo']);
+    if (preg_match('/^\s*([^\-]+?)\s+-\s+.+$/u', $valor, $partes)) {
+        return trim($partes[1]);
+    }
+    return null;
+}
+
+function adicionarFiltroDigitavel(&$condicoes, &$parametros, $valor, $campoCodigo, $campoNome)
+{
+    if ($valor === '') return;
+    $codigo = codigoSugerido($valor);
+    if ($codigo !== null) {
+        $condicoes[] = $campoCodigo . ' = ?';
+        $parametros[] = $codigo;
+        return;
+    }
+
+    $condicoes[] = '(' . $campoCodigo . ' LIKE ? OR ' . $campoNome . ' LIKE ?)';
+    $termo = '%' . $valor . '%';
+    $parametros[] = $termo;
+    $parametros[] = $termo;
+}
+
+function montarConsultaDocumento($cfg, $filtros, &$parametros)
+{
     $tabela = $cfg['cabecalho'];
     $p = $cfg['prefixo'];
     $condicoes = array();
-    $parametros = array();
-
-    if ($filtros['data_inicio'] > $filtros['data_fim']) {
-        throw new RuntimeException('A data inicial do período não pode ser maior que a data final.');
-    }
 
     $condicoes[] = "H.{$p}_DTCAD >= ?";
     $parametros[] = $filtros['data_inicio'] . ' 00:00:00';
     $condicoes[] = "H.{$p}_DTCAD < DATEADD(DAY, 1, CAST(? AS date))";
     $parametros[] = $filtros['data_fim'];
 
-    if ($filtros['empresa'] !== '') {
-        $condicoes[] = "H.{$p}_CODEMP = ?";
-        $parametros[] = $filtros['empresa'];
-    }
-    if ($filtros['classificacao'] !== '') {
-        $condicoes[] = "H.{$p}_CLATENDE = ?";
-        $parametros[] = $filtros['classificacao'];
-    }
-    if ($filtros['operacao'] !== '') {
-        $condicoes[] = "H.{$p}_TIPODESC = ?";
-        $parametros[] = $filtros['operacao'];
-    }
-    if ($filtros['status'] !== '') {
-        $condicoes[] = "H.{$p}_STATUS = ?";
-        $parametros[] = $filtros['status'];
-    }
+    adicionarFiltroDigitavel($condicoes, $parametros, $filtros['empresa'], "H.{$p}_CODEMP", 'EMP.TB01007_NOME');
+    adicionarFiltroDigitavel($condicoes, $parametros, $filtros['classificacao'], "H.{$p}_CLATENDE", 'CLA.TB01068_NOME');
+    adicionarFiltroDigitavel($condicoes, $parametros, $filtros['operacao'], "H.{$p}_TIPODESC", 'OPE.TB01022_NOME');
+    adicionarFiltroDigitavel($condicoes, $parametros, $filtros['status'], "H.{$p}_STATUS", 'STA.TB01021_NOME');
     if ($filtros['cidade'] !== '') {
-        $condicoes[] = 'ENDCLI.TB00012_CIDADE = ?';
-        $parametros[] = $filtros['cidade'];
+        $condicoes[] = 'ENDCLI.TB00012_CIDADE LIKE ?';
+        $parametros[] = '%' . $filtros['cidade'] . '%';
     }
     if ($filtros['estado'] !== '') {
-        $condicoes[] = 'ENDCLI.TB00012_ESTADO = ?';
-        $parametros[] = $filtros['estado'];
+        $condicoes[] = 'ENDCLI.TB00012_ESTADO LIKE ?';
+        $parametros[] = '%' . $filtros['estado'] . '%';
     }
 
     $where = $condicoes ? 'WHERE ' . implode(' AND ', $condicoes) : '';
-    $sql = "SELECT
+    $tipo = $cfg['rotulo'] === 'Venda' ? 'venda' : 'orcamento';
+    return "SELECT
+        '{$tipo}' TipoDocumento,
+        N'{$cfg['rotulo']}' TipoRotulo,
+        H.{$p}_DTCAD DataCadastro,
         H.{$p}_CODIGO Codigo,
         H.{$p}_CODEMP EmpresaCodigo,
         H.{$p}_CODCLI ClienteCodigo,
@@ -148,8 +156,8 @@ function consultarDocumentos($conn, $filtros)
         H.{$p}_HORASCOM HoraInicio,
         H.{$p}_HORASFIM HoraFim,
         H.{$p}_NTFISC NotaFiscal,
-        H.{$p}_OBS Observacoes,
-        H.{$p}_OBSADD ObservacoesAdicionais,
+        CAST(H.{$p}_OBS AS varchar(max)) Observacoes,
+        CAST(H.{$p}_OBSADD AS varchar(max)) ObservacoesAdicionais,
         H.{$p}_TIPODESC OperacaoCodigo,
         H.{$p}_STATUS StatusCodigo,
         H.{$p}_VEND VendedorCodigo,
@@ -197,10 +205,23 @@ function consultarDocumentos($conn, $filtros)
     LEFT JOIN TB01022 OPE ON OPE.TB01022_CODIGO = H.{$p}_TIPODESC
     LEFT JOIN TB01021 STA ON STA.TB01021_CODIGO = H.{$p}_STATUS
     LEFT JOIN TB01068 CLA ON CLA.TB01068_CODIGO = H.{$p}_CLATENDE
-    {$where}
-    ORDER BY H.{$p}_DATA DESC, H.{$p}_CODIGO DESC";
+    {$where}";
+}
 
-    return consultarLista($conn, $sql, $parametros, 'Consulta de ' . strtolower($cfg['rotulo']));
+function consultarDocumentos($conn, $filtros)
+{
+    if ($filtros['data_inicio'] > $filtros['data_fim']) {
+        throw new RuntimeException('A data inicial do período não pode ser maior que a data final.');
+    }
+
+    $parametrosOrcamento = array();
+    $parametrosVenda = array();
+    $orcamentos = montarConsultaDocumento(configuracaoDocumento('orcamento'), $filtros, $parametrosOrcamento);
+    $vendas = montarConsultaDocumento(configuracaoDocumento('venda'), $filtros, $parametrosVenda);
+    $sql = "SELECT * FROM ({$orcamentos} UNION ALL {$vendas}) Documentos ORDER BY DataCadastro DESC, Codigo DESC";
+    $parametros = array_merge($parametrosOrcamento, $parametrosVenda);
+
+    return consultarLista($conn, $sql, $parametros, 'Consulta unificada de orçamentos e vendas');
 }
 
 function consultarItensDocumento($conn, $tipo, $empresa, $codigo)

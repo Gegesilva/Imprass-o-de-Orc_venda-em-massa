@@ -28,47 +28,61 @@
   if (clearButton) {
     clearButton.addEventListener('click', function () {
       const form = document.getElementById('filterForm');
-      form.querySelector('input[value="orcamento"]').checked = true;
-      form.querySelectorAll('select').forEach(function (select) { select.value = ''; });
+      form.querySelectorAll('.autocomplete-filter').forEach(function (input) { input.value = ''; });
       form.querySelectorAll('.period-input').forEach(function (input) { input.value = input.dataset.default; });
       const cidade = document.getElementById('cidadeFiltro');
-      cidade.innerHTML = '<option value="">Selecione um estado primeiro</option>';
       cidade.disabled = true;
+      cidade.placeholder = 'Digite primeiro o estado';
+      const cidadesLista = document.getElementById('cidadesLista');
+      if (cidadesLista) cidadesLista.innerHTML = '';
     });
   }
 
   const estado = document.getElementById('estadoFiltro');
   const cidade = document.getElementById('cidadeFiltro');
+  const cidadesLista = document.getElementById('cidadesLista');
   if (estado && cidade) {
-    estado.addEventListener('change', function () {
+    let cityLoadTimer = null;
+    let cityRequestId = 0;
+    estado.addEventListener('input', function () {
+      cityRequestId += 1;
+      const currentRequestId = cityRequestId;
+      window.clearTimeout(cityLoadTimer);
+      cidade.value = '';
       cidade.disabled = true;
-      cidade.innerHTML = '<option value="">Carregando cidades...</option>';
+      cidade.placeholder = 'Carregando cidades...';
+      if (cidadesLista) cidadesLista.innerHTML = '';
       if (estado.value === '') {
-        cidade.innerHTML = '<option value="">Selecione um estado primeiro</option>';
+        cidade.placeholder = 'Digite primeiro o estado';
         return;
       }
 
-      const body = new URLSearchParams();
-      body.append('estado', estado.value);
-      fetch('../models/cidades.php', { method: 'POST', body: body })
-        .then(function (response) {
-          if (!response.ok) throw new Error('Falha ao carregar cidades.');
-          return response.json();
-        })
-        .then(function (cidades) {
-          cidade.innerHTML = '<option value="">Todas as cidades</option>';
-          cidades.forEach(function (nome) {
-            const option = document.createElement('option');
-            option.value = nome;
-            option.textContent = nome;
-            cidade.appendChild(option);
+      cityLoadTimer = window.setTimeout(function () {
+        const body = new URLSearchParams();
+        body.append('estado', estado.value);
+        fetch('../models/cidades.php', { method: 'POST', body: body })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Falha ao carregar cidades.');
+            return response.json();
+          })
+          .then(function (cidades) {
+            if (currentRequestId !== cityRequestId) return;
+            if (cidadesLista) {
+              cidades.forEach(function (nome) {
+                const option = document.createElement('option');
+                option.value = nome;
+                cidadesLista.appendChild(option);
+              });
+            }
+            cidade.placeholder = 'Digite a cidade';
+            cidade.disabled = false;
+          })
+          .catch(function () {
+            if (currentRequestId !== cityRequestId) return;
+            cidade.placeholder = 'Erro ao carregar cidades';
+            cidade.disabled = true;
           });
-          cidade.disabled = false;
-        })
-        .catch(function () {
-          cidade.innerHTML = '<option value="">Erro ao carregar cidades</option>';
-          cidade.disabled = true;
-        });
+      }, 250);
     });
   }
 
