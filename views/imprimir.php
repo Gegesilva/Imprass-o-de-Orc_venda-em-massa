@@ -79,6 +79,16 @@ function quantidadeTotal($itens)
     $total += (float) valor($item, 'Quantidade');
   return rtrim(rtrim(number_format($total, 3, ',', '.'), '0'), ',');
 }
+
+function limitarObservacao($valor, $limite = 350)
+{
+  $texto = preg_replace('/\s+/u', ' ', trim((string) $valor));
+  if (mb_strlen($texto, 'UTF-8') <= $limite) {
+    return $texto;
+  }
+
+  return rtrim(mb_substr($texto, 0, $limite - 3, 'UTF-8')) . '...';
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -226,7 +236,7 @@ function quantidadeTotal($itens)
         </table>
 
         <section class="notes-box"><b>OBSERVAÇÕES</b>
-          <p><?= nl2br(h(valor($doc, 'Observacoes'))) ?></p>
+          <p><?= h(limitarObservacao(valor($doc, 'Observacoes'))) ?></p>
         </section>
         <section class="delivery-box">
           <h2>INFORMAÇÕES DE ENTREGA</h2>
@@ -260,7 +270,7 @@ function quantidadeTotal($itens)
           </div>
         </section>
         <section class="additional-notes"><b>OBSERVAÇÕES ADICIONAIS</b>
-          <p><?= nl2br(h(valor($doc, 'ObservacoesAdicionais'))) ?></p>
+          <p><?= h(limitarObservacao(valor($doc, 'ObservacoesAdicionais'))) ?></p>
         </section>
       </div>
     </article>

@@ -1,25 +1,411 @@
-@page { size: A4 portrait; margin: 0; }
-* { box-sizing: border-box; }
-body { margin: 0; color: #050505; background: #dfe5e9; font-family: Arial, Helvetica, sans-serif; }
-.screen-toolbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; color: #fff; background: #2b669c; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
-.screen-toolbar span { display: block; margin-top: 2px; font-size: 12px; opacity: .75; }.toolbar-actions { display: flex; gap: 9px; }.toolbar-actions form { margin: 0; }.screen-toolbar button { padding: 9px 22px; color: #2b669c; background: #fff; border: 0; border-radius: 7px; font-weight: 800; cursor: pointer; }.screen-toolbar .back-button { color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.7); }
-.paper { width: 210mm; height: 297mm; padding: 8mm 10mm; margin: 12px auto; background: #fff; box-shadow: 0 3px 18px rgba(0,0,0,.2); overflow: hidden; page-break-after: always; }
-.paper:last-of-type { page-break-after: auto; }.paper-content { transform-origin: top left; }
-.document-header { display: grid; grid-template-columns: 31% 50% 19%; min-height: 41mm; border-top: .3mm solid #111; border-bottom: .3mm solid #111; font-size: 2.45mm; }
-.company-block { display: flex; flex-direction: column; justify-content: center; padding: 2mm 2mm 1mm 1mm; }.document-logo { width: 31mm; height: 18mm; object-fit: contain; object-position: left center; }.company-data { display: flex; flex-direction: column; gap: .55mm; font-size: 1.85mm; }.company-data strong { font-size: 2.2mm; }
-.title-block { position: relative; padding: 3.6mm 1mm 1mm; text-align: center; }.document-caption { position: absolute; top: .7mm; left: 0; width: 100%; font-size: 2.6mm; }.generated-at { position: absolute; top: .7mm; right: 0; font-size: 2.15mm; }.title-block h1 { margin: 6mm 0 1mm; font-size: 4.2mm; }.title-block p, .timing-block p { margin: 1mm 0; }.title-block p { text-align: left; padding-left: 5mm; }.timing-block { padding: 4mm 0 0 2mm; font-size: 2.25mm; }
-.client-section { display: grid; gap: 1.2mm; padding: 2mm 1.5mm; font-size: 2.45mm; }.client-section > div { display: grid; grid-template-columns: 25mm 1fr; }.client-section .wide { grid-template-columns: auto minmax(20mm,1fr) auto minmax(12mm,.35fr) auto minmax(20mm,.7fr) auto minmax(17mm,.45fr); gap: 1.5mm; }.client-section b, .equipment-section b { white-space: nowrap; }.ruled-top { border-bottom: .3mm solid #111; }
-.equipment-section { min-height: 20mm; padding: 1.5mm; font-size: 2.35mm; }.equipment-grid { display: grid; grid-template-columns: 12mm 25mm 13mm 30mm 13mm 1fr; margin-top: 2mm; }.counter-line { display: grid; grid-template-columns: auto 30mm auto 14mm auto 14mm auto 14mm; gap: 1.5mm; margin-top: 2.4mm; }
-.items-table { width: 100%; border-collapse: collapse; font-size: 2.3mm; }.items-table th, .items-table td { padding: 1mm 2mm; border-top: .25mm solid #111; border-bottom: .25mm solid #111; text-align: left; }.items-table th:nth-child(1),.items-table td:nth-child(1){width:14%}.items-table th:nth-child(2),.items-table td:nth-child(2){width:17%}.items-table th:nth-child(4),.items-table td:nth-child(4){width:8%;text-align:center}.items-table th:nth-child(5),.items-table td:nth-child(5){width:9%;text-align:right}.items-table tfoot td { border-top: .45mm solid #111; }.empty-row { padding: 4mm !important; color: #777; text-align: center !important; }
-.notes-box { min-height: 13mm; padding: 1.4mm; border: .3mm solid #111; font-size: 2.3mm; }.notes-box p,.additional-notes p { margin: 1.3mm 0 0; white-space: normal; }
-.delivery-box { min-height: 23mm; border: .3mm solid #111; border-top: 0; font-size: 2.25mm; }.delivery-box h2 { margin: 0; padding: 1.3mm; border-bottom: .25mm solid #111; font-size: 2.5mm; text-align: center; }.delivery-grid { display: grid; grid-template-columns: 42% 58%; padding: 1.5mm 7mm; }.delivery-grid p { margin: 1.2mm 0; }
-.signatures { display: grid; grid-template-columns: 26% 37% 37%; grid-template-rows: 23mm 25mm 19mm; padding: 2mm 2mm 0; border: .3mm solid #111; border-top: 0; font-size: 2.2mm; }.signature { display: flex; align-items: center; justify-content: flex-end; flex-direction: column; padding: 0 3mm 2mm; text-align: center; }.signature span { width: 100%; margin-bottom: 1mm; border-bottom: .25mm solid #111; }.date-sign span { border: 0; }.client-sign { grid-column: 2 / 4; }.request-barcode { grid-column: 1; grid-row: 2 / 4; }.warehouse-sign { grid-column: 2; grid-row: 2; }.shipping-sign { grid-column: 3; grid-row: 2; }.composite-barcode { grid-column: 2 / 4; grid-row: 3; }
-.barcode-unit { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .6mm; text-align: center; }.barcode { position: relative; z-index: 2; max-width: 100%; height: 11mm; }.barcode-fallback { position: absolute; z-index: 1; width: 75%; height: 10mm; background: repeating-linear-gradient(90deg,#000 0,#000 .35mm,#fff .35mm,#fff .7mm,#000 .7mm,#000 1.3mm,#fff 1.3mm,#fff 1.65mm); }.composite-barcode strong { font-size: 3.7mm; }.composite-barcode .barcode { height: 10mm; }
-.additional-notes { min-height: 15mm; padding: 1.3mm; border: .3mm solid #111; border-top: 0; font-size: 2.2mm; }
-.empty-print { max-width: 700px; margin: 60px auto; padding: 30px; background: #fff; border-radius: 12px; text-align: center; }
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #050505;
+  background: #dfe5e9;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.screen-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  color: #fff;
+  background: #2b669c;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+}
+
+.screen-toolbar span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  opacity: .75;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.toolbar-actions form {
+  margin: 0;
+}
+
+.screen-toolbar button {
+  padding: 9px 22px;
+  color: #2b669c;
+  background: #fff;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.screen-toolbar .back-button {
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .7);
+}
+
+.paper {
+  width: 210mm;
+  height: 297mm;
+  padding: 8mm 10mm;
+  margin: 12px auto;
+  background: #fff;
+  box-shadow: 0 3px 18px rgba(0, 0, 0, .2);
+  overflow: hidden;
+  page-break-after: always;
+}
+
+.paper:last-of-type {
+  page-break-after: auto;
+}
+
+.paper-content {
+  transform-origin: top left;
+}
+
+.document-header {
+  display: grid;
+  grid-template-columns: 31% 50% 19%;
+  min-height: 41mm;
+  border-top: .3mm solid #111;
+  border-bottom: .3mm solid #111;
+  font-size: 2.45mm;
+}
+
+.company-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2mm 2mm 1mm 1mm;
+}
+
+.document-logo {
+  width: 31mm;
+  height: 18mm;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.company-data {
+  display: flex;
+  flex-direction: column;
+  gap: .55mm;
+  font-size: 1.85mm;
+}
+
+.company-data strong {
+  font-size: 2.2mm;
+}
+
+.title-block {
+  position: relative;
+  padding: 3.6mm 1mm 1mm;
+  text-align: center;
+}
+
+.document-caption {
+  position: absolute;
+  top: .7mm;
+  left: 0;
+  width: 100%;
+  font-size: 2.6mm;
+}
+
+.generated-at {
+  position: absolute;
+  top: .7mm;
+  right: 0;
+  font-size: 2.15mm;
+}
+
+.title-block h1 {
+  margin: 6mm 0 1mm;
+  font-size: 4.2mm;
+}
+
+.title-block p,
+.timing-block p {
+  margin: 1mm 0;
+}
+
+.title-block p {
+  text-align: left;
+  padding-left: 5mm;
+}
+
+.timing-block {
+  padding: 4mm 0 0 2mm;
+  font-size: 2.25mm;
+}
+
+.client-section {
+  display: grid;
+  gap: 1.2mm;
+  padding: 2mm 1.5mm;
+  font-size: 2.45mm;
+}
+
+.client-section>div {
+  display: grid;
+  grid-template-columns: 25mm 1fr;
+}
+
+.client-section .wide {
+  grid-template-columns: auto minmax(20mm, 1fr) auto minmax(12mm, .35fr) auto minmax(20mm, .7fr) auto minmax(17mm, .45fr);
+  gap: 1.5mm;
+}
+
+.client-section b,
+.equipment-section b {
+  white-space: nowrap;
+}
+
+.ruled-top {
+  border-bottom: .3mm solid #111;
+}
+
+.equipment-section {
+  min-height: 20mm;
+  padding: 1.5mm;
+  font-size: 2.35mm;
+}
+
+.equipment-grid {
+  display: grid;
+  grid-template-columns: 12mm 25mm 13mm 30mm 13mm 1fr;
+  margin-top: 2mm;
+}
+
+.counter-line {
+  display: grid;
+  grid-template-columns: auto 30mm auto 14mm auto 14mm auto 14mm;
+  gap: 1.5mm;
+  margin-top: 2.4mm;
+}
+
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 2.3mm;
+}
+
+.items-table th,
+.items-table td {
+  padding: 1mm 2mm;
+  border-top: .25mm solid #111;
+  border-bottom: .25mm solid #111;
+  text-align: left;
+}
+
+.items-table th:nth-child(1),
+.items-table td:nth-child(1) {
+  width: 14%
+}
+
+.items-table th:nth-child(2),
+.items-table td:nth-child(2) {
+  width: 17%
+}
+
+.items-table th:nth-child(4),
+.items-table td:nth-child(4) {
+  width: 8%;
+  text-align: center
+}
+
+.items-table th:nth-child(5),
+.items-table td:nth-child(5) {
+  width: 9%;
+  text-align: right
+}
+
+.items-table tfoot td {
+  border-top: .45mm solid #111;
+}
+
+.empty-row {
+  padding: 4mm !important;
+  color: #777;
+  text-align: center !important;
+}
+
+.notes-box {
+  height: 13mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 1.4mm;
+  border: .3mm solid #111;
+  font-size: 2.3mm;
+}
+
+.notes-box p,
+.additional-notes p {
+  margin: 1.3mm 0 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.delivery-box {
+  min-height: 23mm;
+  border: .3mm solid #111;
+  border-top: 0;
+  font-size: 2.25mm;
+}
+
+.delivery-box h2 {
+  margin: 0;
+  padding: 1.3mm;
+  border-bottom: .25mm solid #111;
+  font-size: 2.5mm;
+  text-align: center;
+}
+
+.delivery-grid {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  padding: 1.5mm 7mm;
+}
+
+.delivery-grid p {
+  margin: 1.2mm 0;
+}
+
+.signatures {
+  display: grid;
+  grid-template-columns: 26% 37% 37%;
+  grid-template-rows: 23mm 25mm 19mm;
+  padding: 2mm 2mm 0;
+  border: .3mm solid #111;
+  border-top: 0;
+  font-size: 2.2mm;
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-direction: column;
+  padding: 0 3mm 2mm;
+  text-align: center;
+}
+
+.signature span {
+  width: 100%;
+  margin-bottom: 1mm;
+  border-bottom: .25mm solid #111;
+}
+
+.date-sign span {
+  border: 0;
+}
+
+.client-sign {
+  grid-column: 2 / 4;
+}
+
+.request-barcode {
+  grid-column: 1;
+  grid-row: 2 / 4;
+}
+
+.warehouse-sign {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.shipping-sign {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.composite-barcode {
+  grid-column: 2 / 4;
+  grid-row: 3;
+}
+
+.barcode-unit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: .6mm;
+  text-align: center;
+}
+
+.barcode {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  height: 11mm;
+}
+
+.barcode-fallback {
+  position: absolute;
+  z-index: 1;
+  width: 75%;
+  height: 10mm;
+  background: repeating-linear-gradient(90deg, #000 0, #000 .35mm, #fff .35mm, #fff .7mm, #000 .7mm, #000 1.3mm, #fff 1.3mm, #fff 1.65mm);
+}
+
+.composite-barcode strong {
+  font-size: 3.7mm;
+}
+
+.composite-barcode .barcode {
+  height: 10mm;
+}
+
+.additional-notes {
+  height: 15mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 1.3mm;
+  border: .3mm solid #111;
+  border-top: 0;
+  font-size: 2.2mm;
+}
+
+.empty-print {
+  max-width: 700px;
+  margin: 60px auto;
+  padding: 30px;
+  background: #fff;
+  border-radius: 12px;
+  text-align: center;
+}
+
 @media print {
-  html, body { width: 210mm; margin: 0; padding: 0; background: #fff; }
-  .screen-toolbar,.no-print { display: none !important; }
+
+  html,
+  body {
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .screen-toolbar,
+  .no-print {
+    display: none !important;
+  }
+
   .paper {
     height: 296mm;
     margin: 0;
@@ -30,10 +416,15 @@ body { margin: 0; color: #050505; background: #dfe5e9; font-family: Arial, Helve
     break-after: auto;
     page-break-after: auto;
   }
+
   .paper:not(:last-of-type) {
     break-after: page;
     page-break-after: always;
   }
 }
-@media screen and (max-width: 850px) { .paper { transform-origin: top left; } }
 
+@media screen and (max-width: 850px) {
+  .paper {
+    transform-origin: top left;
+  }
+}
