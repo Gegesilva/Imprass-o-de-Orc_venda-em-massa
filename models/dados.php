@@ -172,9 +172,11 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
         COALESCE(H.{$p}_CONTCOLOR, 0) ContadorColor,
         H.{$p}_CLATENDE ClassificacaoCodigo,
         H.{$p}_NUMSERIE Serie,
+        H.{$p}_CODSITE SiteCodigo,
+        SITE.TB02176_NOME SiteNome,
         PRODEQUIP.TB01010_NOME EquipamentoDestinado,
         EQUIP.TB02054_PAT PAT,
-        CONCAT(LOCEQUIP.TB02112_END, ' ', LOCEQUIP.TB02112_NUM, ' ', LOCEQUIP.TB02112_CIDADE, ' ', LOCEQUIP.TB02112_ESTADO) LocalEquipamento,
+        LOCEQUIP.TB02112_LOCAL LocalEquipamento,
         ROT.TB02096_CODMOTO MotoristaCodigo,
         COALESCE(MOT.TB01077_NOME, ROT.TB02096_MOTORISTA) MotoristaNome,
         ROT.TB02096_CONFERIDO ConferidoPor,
@@ -185,16 +187,56 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
         CLI.TB01008_CNPJ ClienteCnpj,
         CLI.TB01008_CPF ClienteCpf,
         CLI.TB01008_INSCEST ClienteInscricaoEstadual,
-        ENDCLI.TB00012_END ClienteEndereco,
-        ENDCLI.TB00012_NUM ClienteNumero,
-        ENDCLI.TB00012_COMP ClienteComplemento,
-        ENDCLI.TB00012_BAIRRO ClienteBairro,
-        ENDCLI.TB00012_CIDADE ClienteCidade,
-        ENDCLI.TB00012_ESTADO ClienteEstado,
-        ENDCLI.TB00012_CEP ClienteCep,
-        ENDCLI.TB00012_FONE ClienteFone,
-        ENDCLI.TB00012_CONTATO ClienteContato,
-        ENDCLI.TB00012_EMAIL ClienteEmail,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_END
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_END
+            ELSE ENDCLI.TB00012_END
+        END ClienteEndereco,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_NUM
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_NUM
+            ELSE ENDCLI.TB00012_NUM
+        END ClienteNumero,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_COMP
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_COMP
+            ELSE ENDCLI.TB00012_COMP
+        END ClienteComplemento,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_BAIRRO
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_BAIRRO
+            ELSE ENDCLI.TB00012_BAIRRO
+        END ClienteBairro,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_CIDADE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_CIDADE
+            ELSE ENDCLI.TB00012_CIDADE
+        END ClienteCidade,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_ESTADO
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_ESTADO
+            ELSE ENDCLI.TB00012_ESTADO
+        END ClienteEstado,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_CEP
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_CEP
+            ELSE ENDCLI.TB00012_CEP
+        END ClienteCep,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_FONE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_FONE
+            ELSE ENDCLI.TB00012_FONE
+        END ClienteFone,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_CONTATO
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_CONTATO
+            ELSE ENDCLI.TB00012_CONTATO
+        END ClienteContato,
+        CASE
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_NUMSERIE)), '') IS NOT NULL THEN LOCEQUIP.TB02112_EMAIL
+            WHEN NULLIF(LTRIM(RTRIM(H.{$p}_CODSITE)), '') IS NOT NULL THEN SITE.TB02176_EMAIL
+            ELSE ENDCLI.TB00012_EMAIL
+        END ClienteEmail,
         EMP.TB01007_NOME EmpresaNome,
         EMP.TB01007_CNPJ EmpresaCnpj,
         ENDEMP.TB00012_END EmpresaEndereco,
@@ -224,6 +266,7 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
     LEFT JOIN TB02112 LOCEQUIP ON LOCEQUIP.TB02112_NUMSERIE = H.{$p}_NUMSERIE
         AND LOCEQUIP.TB02112_CODIGO = H.{$p}_CONTRATO
         AND LOCEQUIP.TB02112_SITUACAO = 'A'
+    LEFT JOIN TB02176 SITE ON SITE.TB02176_CODIGO = H.{$p}_CODSITE
     {$joinRoteirizacao}
     {$where}";
 }

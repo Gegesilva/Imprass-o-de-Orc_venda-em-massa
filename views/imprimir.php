@@ -186,6 +186,7 @@ function quantidadeTotal($itens)
           <div class="equipment-grid">
             <b>PAT:</b><span><?= h(valor($doc, 'PAT')) ?></span><b>SÉRIE:</b><span><?= h(valor($doc, 'Serie')) ?></span><b>Local:</b><span><?= h(valor($doc, 'LocalEquipamento')) ?></span>
           </div>
+          <div><b>Site:</b> <span><?= h(valor($doc, 'SiteNome')) ?></span></div>
           <div class="counter-line"><b>ENTREGA:</b><span><?= h(dataBr(valor($doc, 'DataEntrega'))) ?></span><b>Contador
               TOTAL:</b><span><?= h(valor($doc, 'ContadorTotal')) ?></span><b>Contador
               P/B:</b><span><?= h(valor($doc, 'ContadorPB')) ?></span><b>Contador
