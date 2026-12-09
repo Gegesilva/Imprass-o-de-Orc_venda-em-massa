@@ -118,7 +118,9 @@ function adicionarFiltroDigitavel(&$condicoes, &$parametros, $valor, $campoCodig
 function montarConsultaDocumento($cfg, $filtros, &$parametros)
 {
     $tabela = $cfg['cabecalho'];
+    $tabelaItens = $cfg['itens'];
     $p = $cfg['prefixo'];
+    $pi = $cfg['prefixoItem'];
     $ehVenda = $cfg['rotulo'] === 'Venda';
     $joinRoteirizacao = $ehVenda
         ? "LEFT JOIN TB02096 ROT ON ROT.TB02096_CODIGO = H.{$p}_CODIGO AND ROT.TB02096_TIPO = 'V'\n    LEFT JOIN TB01077 MOT ON MOT.TB01077_CODIGO = ROT.TB02096_CODMOTO"
@@ -220,6 +222,14 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
     LEFT JOIN TB01021 STA ON STA.TB01021_CODIGO = H.{$p}_STATUS
     LEFT JOIN TB01068 CLA ON CLA.TB01068_CODIGO = H.{$p}_CLATENDE
     LEFT JOIN TB02054 EQUIP ON EQUIP.TB02054_NUMSERIE = H.{$p}_NUMSERIE
+        AND EQUIP.TB02054_CODEMP = H.{$p}_CODEMP
+        AND EXISTS (
+            SELECT 1
+            FROM {$tabelaItens} IE
+            WHERE IE.{$pi}_CODEMP = H.{$p}_CODEMP
+              AND IE.{$pi}_CODIGO = H.{$p}_CODIGO
+              AND IE.{$pi}_PRODUTO = EQUIP.TB02054_PRODUTO
+        )
     LEFT JOIN TB01010 PRODEQUIP ON PRODEQUIP.TB01010_CODIGO = EQUIP.TB02054_PRODUTO
     LEFT JOIN TB02112 LOCEQUIP ON LOCEQUIP.TB02112_NUMSERIE = H.{$p}_NUMSERIE
         AND LOCEQUIP.TB02112_CODIGO = H.{$p}_CONTRATO
