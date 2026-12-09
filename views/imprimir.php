@@ -79,6 +79,16 @@ function quantidadeTotal($itens)
     $total += (float) valor($item, 'Quantidade');
   return rtrim(rtrim(number_format($total, 3, ',', '.'), '0'), ',');
 }
+
+function limitarObservacao($valor, $limite = 350)
+{
+  $texto = preg_replace('/\s+/u', ' ', trim((string) $valor));
+  if (mb_strlen($texto, 'UTF-8') <= $limite) {
+    return $texto;
+  }
+
+  return rtrim(mb_substr($texto, 0, $limite - 3, 'UTF-8')) . '...';
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -186,6 +196,7 @@ function quantidadeTotal($itens)
           <div class="equipment-grid">
             <b>PAT:</b><span><?= h(valor($doc, 'PAT')) ?></span><b>SÉRIE:</b><span><?= h(valor($doc, 'Serie')) ?></span><b>Local:</b><span><?= h(valor($doc, 'LocalEquipamento')) ?></span>
           </div>
+          <div><b>Site:</b> <span><?= h(valor($doc, 'SiteNome')) ?></span></div>
           <div class="counter-line"><b>ENTREGA:</b><span><?= h(dataBr(valor($doc, 'DataEntrega'))) ?></span><b>Contador
               TOTAL:</b><span><?= h(valor($doc, 'ContadorTotal')) ?></span><b>Contador
               P/B:</b><span><?= h(valor($doc, 'ContadorPB')) ?></span><b>Contador
@@ -225,7 +236,7 @@ function quantidadeTotal($itens)
         </table>
 
         <section class="notes-box"><b>OBSERVAÇÕES</b>
-          <p><?= nl2br(h(valor($doc, 'Observacoes'))) ?></p>
+          <p><?= h(limitarObservacao(valor($doc, 'Observacoes'))) ?></p>
         </section>
         <section class="delivery-box">
           <h2>INFORMAÇÕES DE ENTREGA</h2>
@@ -259,7 +270,7 @@ function quantidadeTotal($itens)
           </div>
         </section>
         <section class="additional-notes"><b>OBSERVAÇÕES ADICIONAIS</b>
-          <p><?= nl2br(h(valor($doc, 'ObservacoesAdicionais'))) ?></p>
+          <p><?= h(limitarObservacao(valor($doc, 'ObservacoesAdicionais'))) ?></p>
         </section>
       </div>
     </article>
