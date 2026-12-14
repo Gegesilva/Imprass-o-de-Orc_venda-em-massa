@@ -118,9 +118,7 @@ function adicionarFiltroDigitavel(&$condicoes, &$parametros, $valor, $campoCodig
 function montarConsultaDocumento($cfg, $filtros, &$parametros)
 {
     $tabela = $cfg['cabecalho'];
-    $tabelaItens = $cfg['itens'];
     $p = $cfg['prefixo'];
-    $pi = $cfg['prefixoItem'];
     $ehVenda = $cfg['rotulo'] === 'Venda';
     $joinRoteirizacao = $ehVenda
         ? "LEFT JOIN TB02096 ROT ON ROT.TB02096_CODIGO = H.{$p}_CODIGO AND ROT.TB02096_TIPO = 'V'\n    LEFT JOIN TB01077 MOT ON MOT.TB01077_CODIGO = ROT.TB02096_CODMOTO"
@@ -173,17 +171,20 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
         COALESCE(H.{$p}_CONTPB, 0) ContadorPB,
         COALESCE(H.{$p}_CONTCOLOR, 0) ContadorColor,
         H.{$p}_CLATENDE ClassificacaoCodigo,
-        H.{$p}_NUMSERIE Serie,
+        LOCEQUIP.TB02112_NUMSERIE Serie,
         H.{$p}_CODSITE SiteCodigo,
         SITE.TB02176_NOME SiteNome,
         PRODEQUIP.TB01010_NOME EquipamentoDestinado,
-        EQUIP.TB02054_PAT PAT,
+        LOCEQUIP.TB02112_PAT PAT,
         LOCEQUIP.TB02112_LOCAL LocalEquipamento,
         ROT.TB02096_CODMOTO MotoristaCodigo,
         COALESCE(MOT.TB01077_NOME, ROT.TB02096_MOTORISTA) MotoristaNome,
         ROT.TB02096_CONFERIDO ConferidoPor,
         ROT.TB02096_DTSAIDA SaidaRoteirizacao,
         ROT.TB02096_DTENTREGA EntregaRoteirizacao,
+        H.{$p}_NOME SolicitanteNome,
+        ISNULL(SITE.TB02176_FONE, H.{$p}_FONE) SolicitanteTelefone,
+        SITE.TB02176_EMAIL SolicitanteEmail,
         CLI.TB01008_NOME ClienteNome,
         CLI.TB01008_FANTASIA ClienteFantasia,
         CLI.TB01008_CNPJ ClienteCnpj,
@@ -263,19 +264,9 @@ function montarConsultaDocumento($cfg, $filtros, &$parametros)
     LEFT JOIN TB01022 OPE ON OPE.TB01022_CODIGO = H.{$p}_TIPODESC
     LEFT JOIN TB01021 STA ON STA.TB01021_CODIGO = H.{$p}_STATUS
     LEFT JOIN TB01068 CLA ON CLA.TB01068_CODIGO = H.{$p}_CLATENDE
-    LEFT JOIN TB02054 EQUIP ON EQUIP.TB02054_NUMSERIE = H.{$p}_NUMSERIE
-        AND EQUIP.TB02054_CODEMP = H.{$p}_CODEMP
-        AND EXISTS (
-            SELECT 1
-            FROM {$tabelaItens} IE
-            WHERE IE.{$pi}_CODEMP = H.{$p}_CODEMP
-              AND IE.{$pi}_CODIGO = H.{$p}_CODIGO
-              AND IE.{$pi}_PRODUTO = EQUIP.TB02054_PRODUTO
-        )
-    LEFT JOIN TB01010 PRODEQUIP ON PRODEQUIP.TB01010_CODIGO = EQUIP.TB02054_PRODUTO
     LEFT JOIN TB02112 LOCEQUIP ON LOCEQUIP.TB02112_NUMSERIE = H.{$p}_NUMSERIE
-        AND LOCEQUIP.TB02112_CODIGO = H.{$p}_CONTRATO
         AND LOCEQUIP.TB02112_SITUACAO = 'A'
+    LEFT JOIN TB01010 PRODEQUIP ON PRODEQUIP.TB01010_CODIGO = LOCEQUIP.TB02112_PRODUTO
     LEFT JOIN TB02176 SITE ON SITE.TB02176_CODIGO = H.{$p}_CODSITE
     {$joinRoteirizacao}
     {$where}";
@@ -308,9 +299,11 @@ function consultarItensDocumento($conn, $tipo, $empresa, $codigo)
         P.TB01010_REFERENCIA Referencia,
         P.TB01010_NOME ProdutoNome,
         P.TB01010_UNPROD Unidade,
-        P.TB01010_LOCPPROD LocalEstoque
+        L.TB01003_NOME Uso,
+        P.TB01010_PRATELEIRA Prateleira
     FROM {$tabela} I
     LEFT JOIN TB01010 P ON P.TB01010_CODIGO = I.{$p}_PRODUTO
+    LEFT JOIN TB01003 L ON L.TB01003_CODIGO = P.TB01010_LOCPPROD
     WHERE I.{$p}_CODEMP = ? AND I.{$p}_CODIGO = ?
     ORDER BY I.{$p}_DTCAD, I.{$p}_PRODUTO";
 

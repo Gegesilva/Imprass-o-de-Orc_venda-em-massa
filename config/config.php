@@ -1,7 +1,7 @@
 <?php
 /* Mantém a mesma conexão usada pelo projeto AbrirOSMassa. */
-$server = 'localhost';
+$server = '192.168.254.197';
 $base = 'MAQLAREM';
-$usuarioBanco = 'sa';
-$SenhaBanco = 'databit@2022';
+$usuarioBanco = 'MAQLAREM';
+$SenhaBanco = 'maq@2023';
 

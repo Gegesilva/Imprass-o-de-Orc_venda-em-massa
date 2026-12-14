@@ -39,6 +39,10 @@ try {
   die('<pre>' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>');
 }
 
+$tituloImpressao = count($documentos) === 1
+  ? 'Requisição - ' . (string) $documentos[0]['Codigo']
+  : 'Requisições - múltiplas';
+
 function h($valor)
 {
   return htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
@@ -62,6 +66,33 @@ function dataCodigo($valor)
 function horaBr($valor)
 {
   return $valor instanceof DateTimeInterface ? $valor->format('H:i') : '';
+}
+
+function telefoneBr($valor)
+{
+  $original = trim((string) $valor);
+  $digitos = preg_replace('/\D+/', '', $original);
+  $prefixo = '';
+
+  if ((strlen($digitos) === 12 || strlen($digitos) === 13) && substr($digitos, 0, 2) === '55') {
+    $prefixo = '+55 ';
+    $digitos = substr($digitos, 2);
+  }
+
+  if (strlen($digitos) === 11) {
+    return $prefixo . '(' . substr($digitos, 0, 2) . ') ' . substr($digitos, 2, 5) . '-' . substr($digitos, 7);
+  }
+  if (strlen($digitos) === 10) {
+    return $prefixo . '(' . substr($digitos, 0, 2) . ') ' . substr($digitos, 2, 4) . '-' . substr($digitos, 6);
+  }
+  if (strlen($digitos) === 9) {
+    return substr($digitos, 0, 5) . '-' . substr($digitos, 5);
+  }
+  if (strlen($digitos) === 8) {
+    return substr($digitos, 0, 4) . '-' . substr($digitos, 4);
+  }
+
+  return $original;
 }
 
 function documentoPessoa($doc)
@@ -96,7 +127,7 @@ function limitarObservacao($valor, $limite = 350)
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Impressão de documentos</title>
+  <title><?= h($tituloImpressao) ?></title>
   <link rel="stylesheet" href="../assets/css/impressao.css">
 </head>
 
@@ -139,7 +170,7 @@ function limitarObservacao($valor, $limite = 350)
               <span>CNPJ: <?= h(valor($doc, 'EmpresaCnpj')) ?></span>
               <span><?= h(trim(valor($doc, 'EmpresaEndereco') . ', ' . valor($doc, 'EmpresaNumero'), ', ')) ?></span>
               <span><?= h(trim(valor($doc, 'EmpresaBairro') . ' - ' . valor($doc, 'EmpresaCidade') . '/' . valor($doc, 'EmpresaEstado'), ' -/')) ?></span>
-              <span>CEP: <?= h(valor($doc, 'EmpresaCep')) ?> &nbsp; Fone: <?= h(valor($doc, 'EmpresaFone')) ?></span>
+              <span>CEP: <?= h(valor($doc, 'EmpresaCep')) ?> &nbsp; Fone: <?= h(telefoneBr(valor($doc, 'EmpresaFone'))) ?></span>
             </div>
           </div>
           <div class="title-block">
@@ -183,7 +214,7 @@ function limitarObservacao($valor, $limite = 350)
             <span><?= h(valor($doc, 'ClienteEstado')) ?></span><b>CEP:</b>
             <span><?= h(valor($doc, 'ClienteCep')) ?></span>
           </div>
-          <div class="wide"><b>FONE:</b> <span><?= h(valor($doc, 'ClienteFone')) ?></span><b>CPF/CNPJ:</b>
+          <div class="wide"><b>FONE:</b> <span><?= h(telefoneBr(valor($doc, 'ClienteFone'))) ?></span><b>CPF/CNPJ:</b>
             <span><?= h($pessoa) ?></span><b>INSC. EST:</b>
             <span><?= h(valor($doc, 'ClienteInscricaoEstadual')) ?></span><b>CONTATO:</b>
             <span><?= h(valor($doc, 'ClienteContato')) ?></span>
@@ -191,12 +222,20 @@ function limitarObservacao($valor, $limite = 350)
           <div><b>EMAIL:</b> <span><?= h(valor($doc, 'ClienteEmail')) ?></span></div>
         </section>
 
+        <section class="requester-section">
+          <h2>Consumidor Final / Solicitante</h2>
+          <p><?= h(valor($doc, 'SolicitanteNome')) ?></p>
+          <div class="requester-contact">
+            <span><b>Telefone:</b> <?= h(telefoneBr(valor($doc, 'SolicitanteTelefone'))) ?></span>
+            <span><b>Email:</b> <?= h(valor($doc, 'SolicitanteEmail')) ?></span>
+          </div>
+        </section>
+
         <section class="equipment-section">
           <div><b>Equipamento Destinado:</b> <span><?= h(valor($doc, 'EquipamentoDestinado')) ?></span></div>
           <div class="equipment-grid">
             <b>PAT:</b><span><?= h(valor($doc, 'PAT')) ?></span><b>SÉRIE:</b><span><?= h(valor($doc, 'Serie')) ?></span><b>Local:</b><span><?= h(valor($doc, 'LocalEquipamento')) ?></span>
           </div>
-          <div><b>Site:</b> <span><?= h(valor($doc, 'SiteNome')) ?></span></div>
           <div class="counter-line"><b>ENTREGA:</b><span><?= h(dataBr(valor($doc, 'DataEntrega'))) ?></span><b>Contador
               TOTAL:</b><span><?= h(valor($doc, 'ContadorTotal')) ?></span><b>Contador
               P/B:</b><span><?= h(valor($doc, 'ContadorPB')) ?></span><b>Contador
@@ -221,6 +260,10 @@ function limitarObservacao($valor, $limite = 350)
                 <td><?= h(valor($item, 'ProdutoNome')) ?></td>
                 <td><?= h(valor($item, 'Unidade')) ?></td>
                 <td><?= h(valor($item, 'Quantidade')) ?></td>
+              </tr>
+              <tr class="item-storage-row">
+                <td colspan="2"><b>USO:</b> <?= h(valor($item, 'Uso')) ?></td>
+                <td colspan="3"><b>LOCAL:</b> <?= h(valor($item, 'Prateleira')) ?></td>
               </tr><?php endforeach; ?>
             <?php if (!$itens): ?>
               <tr>
@@ -288,6 +331,21 @@ function limitarObservacao($valor, $limite = 350)
         } catch (error) { }
       });
     }
+    function fitObservationBoxes() {
+      document.querySelectorAll('.notes-box').forEach(function (box) {
+        const text = box.querySelector('p');
+        if (!text) return;
+
+        text.style.fontSize = '';
+        let fontSize = parseFloat(window.getComputedStyle(text).fontSize);
+        const minimumFontSize = 6;
+
+        while (box.scrollHeight > box.clientHeight && fontSize > minimumFontSize) {
+          fontSize = Math.max(minimumFontSize, fontSize - 0.25);
+          text.style.fontSize = fontSize + 'px';
+        }
+      });
+    }
     function fitPages() {
       document.querySelectorAll('.paper').forEach(function (paper) {
         const content = paper.querySelector('.paper-content');
@@ -302,8 +360,12 @@ function limitarObservacao($valor, $limite = 350)
         }
       });
     }
-    window.addEventListener('load', function () { renderBarcodes(); setTimeout(fitPages, 80); });
-    window.addEventListener('beforeprint', fitPages);
+    function preparePages() {
+      fitObservationBoxes();
+      fitPages();
+    }
+    window.addEventListener('load', function () { renderBarcodes(); setTimeout(preparePages, 80); });
+    window.addEventListener('beforeprint', preparePages);
   </script>
 </body>
 
